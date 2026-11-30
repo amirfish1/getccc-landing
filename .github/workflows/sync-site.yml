@@ -1,0 +1,35 @@
+name: Sync site from CCC
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "20 6 * * *"
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch the published CCC site
+        run: |
+          git clone --depth 1 --filter=blob:none --sparse https://github.com/amirfish1/claude-command-center.git /tmp/ccc
+          git -C /tmp/ccc sparse-checkout set docs
+
+      - name: Publish the copy
+        run: bash scripts/sync-from-ccc.sh /tmp/ccc/docs "$GITHUB_WORKSPACE"
+
+      - name: Commit and push
+        run: |
+          git add -A
+          if git diff --cached --quiet; then
+            echo "no changes"
+            exit 0
+          fi
+          git -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              -c user.name="github-actions[bot]" \
+              commit -m "Sync site from claude-command-center"
+          git push

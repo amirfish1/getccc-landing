@@ -1,0 +1,905 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CCC stats — live aggregate usage</title>
+<meta name="description" content="Live anonymous aggregate usage for Claude Command Center. Counts only, no per-user data.">
+<link rel="canonical" href="https://getccc.dev/stats">
+<link rel="icon" href="/brand/favicon.svg" type="image/svg+xml">
+<style>
+  :root {
+    --bg: #0a0d11;
+    --panel: #111720;
+    --panel2: #0d1218;
+    --ink: #e7ecf3;
+    --ink-dim: #8a96a8;
+    --line: #1d2632;
+    --accent: #ffd266;
+    --good: #4ade80;
+    --bar: #2563eb;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); font: 15px/1.55 ui-sans-serif, system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  header { padding: 28px 22px 8px; max-width: 1080px; margin: 0 auto; }
+  header h1 { margin: 0 0 6px; font-size: 24px; font-weight: 600; }
+  header p { margin: 0; color: var(--ink-dim); }
+  .tabs {
+    max-width: 1080px;
+    margin: 18px auto 0;
+    padding: 0 22px;
+    display: flex;
+    gap: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .tab {
+    background: none;
+    border: 0;
+    color: var(--ink-dim);
+    font: inherit;
+    font-weight: 500;
+    padding: 12px 16px;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+  }
+  .tab.active { color: var(--ink); border-bottom-color: var(--accent); }
+  .tab:hover { color: var(--ink); }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+  .grid {
+    max-width: 1080px;
+    margin: 16px auto;
+    padding: 0 22px 24px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px;
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 18px 18px 16px;
+  }
+  .card h2 {
+    margin: 0 0 12px;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ink-dim);
+  }
+  .stat-big { font-size: 36px; font-weight: 600; letter-spacing: -0.01em; color: var(--ink); }
+  .stat-sub { font-size: 13px; color: var(--ink-dim); margin-top: 4px; }
+  .wide { grid-column: 1 / -1; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+  th { color: var(--ink-dim); font-weight: 500; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; }
+  tr:last-child td { border-bottom: 0; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .bar-track { background: var(--panel2); border-radius: 4px; height: 8px; overflow: hidden; min-width: 60px; }
+  .bar-fill { height: 100%; background: var(--bar); }
+  .muted { color: var(--ink-dim); font-size: 13px; }
+  .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; background: var(--panel2); font-size: 11px; color: var(--ink-dim); border: 1px solid var(--line); }
+  footer { max-width: 1080px; margin: 30px auto 60px; padding: 0 22px; color: var(--ink-dim); font-size: 13px; }
+  footer code { background: var(--panel2); padding: 2px 6px; border-radius: 4px; }
+  .error { color: #ff6b6b; padding: 18px; }
+  .tab-intro { max-width: 1080px; margin: 14px auto 0; padding: 0 22px; color: var(--ink-dim); font-size: 13px; }
+  .tab-intro code { background: var(--panel2); padding: 2px 6px; border-radius: 4px; }
+  .chart-wrap { width: 100%; position: relative; }
+  .chart-hit { fill: transparent; cursor: crosshair; }
+  .chart-hit:hover, .chart-hit.pinned { fill: rgba(255,255,255,0.06); }
+  .bar-track.chart-hit { cursor: crosshair; }
+  .bar-track.chart-hit:hover, .bar-track.chart-hit.pinned { box-shadow: 0 0 0 1px var(--accent) inset; }
+  #chartTip {
+    position: fixed; z-index: 10; pointer-events: none; display: none;
+    background: #1a2230; border: 1px solid var(--line); border-radius: 6px;
+    padding: 6px 9px; font-size: 13px; color: var(--ink); white-space: nowrap;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.4);
+  }
+  #chartTip .tip-day { color: var(--ink-dim); font-size: 12px; }
+  .chart-svg { width: 100%; height: auto; display: block; max-height: 220px; }
+  .chart-svg text { font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; }
+  .headline { background: linear-gradient(180deg, #131a24, var(--panel)); }
+  .headline-row { display: flex; align-items: flex-end; gap: 22px; flex-wrap: wrap; }
+  .headline-sep { color: var(--ink-dim); font-size: 13px; padding-bottom: 22px; }
+  .headline-note { margin: 14px 0 0; max-width: 74ch; }
+  .stat-dim { color: var(--ink-dim); }
+  table.explain td, table.explain th { vertical-align: top; padding: 10px 8px; }
+  table.explain td.stat-cell { font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  table.explain .pill { white-space: nowrap; }
+  .kind-floor { border-color: #2f5d3a; color: var(--good); }
+  .kind-best { border-color: #2f4a6d; color: #7fb2ff; }
+  .kind-ceiling { border-color: #5d4a2f; color: var(--accent); }
+  .trust { display: inline-block; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; margin-right: 4px; }
+  .trust-high { color: var(--good); }
+  .trust-medium { color: var(--accent); }
+  .trust-low { color: #ff8f6b; }
+  .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+  .counter-box { background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 14px; }
+  .counter-box h3 { margin: 0 0 8px; font-size: 14px; font-weight: 600; }
+  .counter-box p { margin: 0 0 8px; }
+  ul.caveats { margin: 0; padding-left: 20px; }
+  ul.caveats li { margin-bottom: 6px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>CCC stats</h1>
+  <p>Live aggregate usage for Claude Command Center. <a href="/">← back to landing</a> · <a href="https://github.com/amirfish1/claude-command-center/blob/main/docs/telemetry.md">privacy contract</a></p>
+</header>
+
+<div class="tabs" role="tablist">
+  <button class="tab active" data-tab="overview" role="tab" aria-selected="true">What these numbers mean</button>
+  <button class="tab" data-tab="opt-in" role="tab" aria-selected="false">Opt-in pings <span class="pill">legacy</span></button>
+  <button class="tab" data-tab="beacon" role="tab" aria-selected="false">Anonymous daily beacons</button>
+  <button class="tab" data-tab="downloads" role="tab" aria-selected="false">Download clicks</button>
+</div>
+
+<div id="root">
+  <div class="grid"><div class="card wide muted">Loading…</div></div>
+</div>
+
+<footer>
+  <p>
+    Numbers come from <a href="https://github.com/amirfish1/claude-command-center/blob/main/infra/telemetry-worker/">our public Cloudflare Worker</a> over a public D1 aggregate query.
+    The raw source IP is never stored; the worker computes <code>SHA-256(utc_date || daily_secret || ip)</code> at the edge so we can count distinct IPs per day without being able to link the same machine across days.
+    Download-click events do not read or store IP or any other request metadata.
+    Stats are cached for one hour in KV; responses allow 5 minutes of HTTP caching.
+  </p>
+</footer>
+
+<script>
+const STATS_URL = "https://telemetry.claude-command-center.workers.dev/v1/stats";
+let _data = null;
+
+async function load() {
+  const root = document.getElementById("root");
+  try {
+    const r = await fetch(STATS_URL, { cache: "no-store" });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    _data = await r.json();
+    renderActiveTab();
+  } catch (e) {
+    root.innerHTML = `<div class="grid"><div class="card wide error">Could not load stats: ${e.message}</div></div>`;
+  }
+}
+
+function renderActiveTab() {
+  if (!_data) return;
+  const active = document.querySelector(".tab.active").dataset.tab;
+  const root = document.getElementById("root");
+  root.innerHTML = active === "overview"
+    ? renderOverview(_data)
+    : active === "opt-in"
+      ? renderOptIn(_data)
+      : active === "beacon"
+        ? renderBeacon(_data)
+        : renderDownloads(_data);
+}
+
+// ---------------------------------------------------------------------------
+// Overview: the one view that answers "how many users do I have" without
+// making the reader hold four definitions in their head. Every row states
+// what it counts, whether it includes the maintainer, and whether it is a
+// floor, a ceiling, or an estimate.
+// ---------------------------------------------------------------------------
+
+function renderOverview(d) {
+  const t = d.totals || {};
+  const pings = d.pings_by_day || [];
+  const opens = d.opens_by_day || [];
+  const today = pings[0] || {};
+  const openToday = opens[0] || {};
+
+  // Opt-in "without me" vs "with me" stay side by side in the table so the
+  // gap is visible instead of being a thing you have to remember.
+  const dailyFloor = today.active_installs ?? 0;
+  const dailyFloorWithMe = today.active_installs_all ?? dailyFloor;
+  const weekly = t.active_7d;
+  const weeklyWithMe = t.active_7d_all;
+  const monthly = t.active_30d;
+  const monthlyWithMe = t.active_30d_all;
+  const everOptedIn = t.distinct_installs ?? 0;
+  const anonToday = openToday.boots ?? 0;
+  const anonIpsToday = openToday.distinct_ips ?? 0;
+
+  // Weekly/monthly active installs, derived from the beacon's own
+  // first_this_week/first_this_month flags (schema 2, since 2026-09-28) —
+  // no install id needed. Bound to the exact ISO week (Monday-Sunday UTC)
+  // and calendar month, not a trailing window, so an install active across
+  // a boundary is never double-counted. Older Worker deploys that predate
+  // migration 0003 simply omit these totals; render "not yet available"
+  // instead of 0 so it doesn't read as "nobody used it this week." Even
+  // once the Worker is current, only installs that have updated to a
+  // schema-2 build set these flags, so the counts fill in gradually as the
+  // fleet updates rather than jumping to their true value overnight.
+  const weeklyAnon = t.weekly_active_installs;
+  const weeklyAnonWithMe = t.weekly_active_installs_all;
+  const weeklyPrev = t.weekly_active_installs_prev;
+  const weeklyPrevWithMe = t.weekly_active_installs_prev_all;
+  const monthlyAnon = t.monthly_active_installs;
+  const monthlyAnonWithMe = t.monthly_active_installs_all;
+  const monthlyPrev = t.monthly_active_installs_prev;
+  const monthlyPrevWithMe = t.monthly_active_installs_prev_all;
+
+  // Coarse geo (country + first-level region), one ISO week, also since
+  // migration 0003. Counts installs (first_this_week=1 rows), not beacons.
+  // Small buckets are already folded into "other" server-side before this
+  // ever reaches the browser.
+  const geoWeek = d.geo_week;
+
+  const rows = [
+    {
+      name: "Opt-in daily installs",
+      value: dailyFloor,
+      withMe: dailyFloorWithMe,
+      kind: "floor",
+      what: "Opt-in installs that had CCC running today.",
+      trust: "high",
+      why: "Each one is a real machine that reported in today. Nothing here is inferred.",
+    },
+    {
+      name: "Weekly users",
+      value: weekly,
+      withMe: weeklyWithMe,
+      kind: "floor",
+      what: "Distinct opt-in installs seen in the last 7 days.",
+      trust: "high",
+      why: "Deduped by install id, so a machine active all week counts once.",
+    },
+    {
+      name: "Monthly users",
+      value: monthly,
+      withMe: monthlyWithMe,
+      kind: "floor",
+      what: "Distinct opt-in installs seen in the last 30 days.",
+      trust: "high",
+      why: "Same dedupe over a longer window.",
+    },
+    {
+      name: "Anonymous installs today",
+      value: anonToday,
+      withMe: openToday.boots_all ?? anonToday,
+      kind: "best estimate",
+      what: "Installs that ran today and sent the anonymous daily beacon. No opt-in needed, so it sees every install that has not set the kill switch.",
+      trust: "medium",
+      why: "Current builds send one beacon per UTC day. Older builds can count restarts instead. The kill switch and failed sends leave installs out; distinct IPs are only a network count.",
+    },
+    {
+      name: "Active this week (since Monday)",
+      value: weeklyAnon ?? "not yet available",
+      withMe: weeklyAnonWithMe ?? "—",
+      kind: "best estimate",
+      what: "Distinct installs whose anonymous beacon first fired since this ISO week's Monday (UTC). No install id — each install's own client marks itself once per week.",
+      trust: weeklyAnon === undefined ? "low" : "medium",
+      why: weeklyAnon === undefined
+        ? "The Worker hasn't picked up the migration that adds this yet. It fills in automatically once it does — no action needed here."
+        : "Counts installs, not events: an install that beacons every day this week still counts once. Only installs on a build that sends this flag are counted, so the number fills in as installs update, same as every anonymous row.",
+    },
+    {
+      name: "Active last week",
+      value: weeklyPrev ?? "not yet available",
+      withMe: weeklyPrevWithMe ?? "—",
+      kind: "best estimate",
+      what: "Same count, for the previous complete ISO week (Monday through Sunday UTC).",
+      trust: weeklyPrev === undefined ? "low" : "medium",
+      why: weeklyPrev === undefined
+        ? "Same as this week's row: waiting on the Worker deploy, not a real zero."
+        : "A full week already elapsed, so this number is as final as it gets — unlike the still-filling-in \"this week\" row.",
+    },
+    {
+      name: "Active this month",
+      value: monthlyAnon ?? "not yet available",
+      withMe: monthlyAnonWithMe ?? "—",
+      kind: "best estimate",
+      what: "Distinct installs whose anonymous beacon first fired this UTC calendar month.",
+      trust: monthlyAnon === undefined ? "low" : "medium",
+      why: monthlyAnon === undefined
+        ? "Same as the weekly rows: waiting on the Worker deploy, not a real zero."
+        : "Same one-count-per-install logic as the weekly rows, over a calendar month; also fills in as installs update to a build that sends it.",
+    },
+    {
+      name: "Active last month",
+      value: monthlyPrev ?? "not yet available",
+      withMe: monthlyPrevWithMe ?? "—",
+      kind: "best estimate",
+      what: "Same count, for the previous complete UTC calendar month.",
+      trust: monthlyPrev === undefined ? "low" : "medium",
+      why: monthlyPrev === undefined
+        ? "Same as the other rows: waiting on the Worker deploy, not a real zero."
+        : "A full month already elapsed, so this number is as final as it gets.",
+    },
+    {
+      name: "Ever opted in",
+      value: everOptedIn,
+      withMe: t.distinct_installs_all ?? everOptedIn,
+      kind: "ceiling",
+      what: "Distinct install ids that have ever sent an opt-in ping.",
+      trust: "medium",
+      why: "Includes machines long since gone, reinstalls, and one person's several machines. It is an upper bound on opt-in users, not a user count.",
+    },
+  ];
+
+  const KIND_CLASS = { floor: "kind-floor", ceiling: "kind-ceiling", "best estimate": "kind-best" };
+
+  return `
+    <p class="tab-intro">
+      Two independent counters feed this page and they answer different questions. This view says which number to believe for which question, and whether it counts the maintainer's own machine.
+    </p>
+
+    <div class="grid">
+      <div class="card wide headline">
+        <h2>How many daily users are there</h2>
+        <div class="headline-row">
+          <div>
+            <div class="stat-big">${anonToday}</div>
+            <div class="stat-sub">best estimate: installs that ran today</div>
+          </div>
+          <div class="headline-sep">from</div>
+          <div>
+            <div class="stat-big stat-dim">${anonIpsToday}</div>
+            <div class="stat-sub">distinct networks</div>
+          </div>
+          <div class="headline-sep">of which</div>
+          <div>
+            <div class="stat-big stat-dim">${dailyFloor}</div>
+            <div class="stat-sub">opted in to the detailed ping</div>
+          </div>
+        </div>
+        <p class="muted headline-note">
+          The best estimate is the <strong>anonymous daily beacon</strong>: every running install sends it once per UTC day, with no install id and no consent step, so it covers people who never clicked <em>Enable</em>.
+          The opt-in count (${dailyFloor}) is only the subset that said yes, so it is a hard floor, not the answer.
+        </p>
+      </div>
+
+      <div class="card wide">
+        <h2>Every number on this page, in plain words</h2>
+        <table class="explain">
+          <thead>
+            <tr>
+              <th>number</th>
+              <th class="num">without me</th>
+              <th class="num">with me</th>
+              <th>floor or ceiling</th>
+              <th>what it counts</th>
+              <th>how much to trust it</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.map(r => `
+              <tr>
+                <td><strong>${escapeHtml(r.name)}</strong></td>
+                <td class="num stat-cell">${r.value ?? "—"}</td>
+                <td class="num stat-cell stat-dim">${r.withMe ?? "—"}</td>
+                <td><span class="pill ${KIND_CLASS[r.kind] || ""}">${escapeHtml(r.kind)}</span></td>
+                <td class="muted">${escapeHtml(r.what)}</td>
+                <td class="muted"><span class="trust trust-${r.trust}">${r.trust}</span> ${escapeHtml(r.why)}</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card wide">
+        <h2>Why there are two counters at all</h2>
+        <div class="two-col">
+          <div class="counter-box">
+            <h3>Opt-in ping <span class="pill">needs consent</span></h3>
+            <p class="muted">Carries an install id, so it can dedupe machines and answer "how many <em>distinct</em> installs". Fires once per UTC day while CCC runs. Only sent after the user clicks Enable, so it sees a <strong>subset</strong> of users — that is why it is a floor.</p>
+            <p class="muted">Today: <strong>${dailyFloor}</strong> installs.</p>
+          </div>
+          <div class="counter-box">
+            <h3>Anonymous beacon <span class="pill">no consent needed</span></h3>
+            <p class="muted">No install id. Daily totals count beacons and distinct hashed IPs; weekly and monthly flags count each install once per period. Fires once per UTC day from <strong>every</strong> running install. Should be a superset of the opt-in count once the fleet is updated.</p>
+            <p class="muted">Today: <strong>${anonToday}</strong> beacons from <strong>${anonIpsToday}</strong> distinct IPs.</p>
+          </div>
+        </div>
+        <p class="muted">
+          Neither counter measures people. Both measure <strong>installs</strong>: one human with a laptop and a server is two.
+        </p>
+      </div>
+
+      <div class="card wide">
+        <h2>Known reasons these numbers are wrong</h2>
+        <ul class="caveats muted">
+          <li><strong>Opt-in is a floor.</strong> Anyone who never clicked Enable is missing from every "users" row above.</li>
+          <li><strong>Distinct IPs undercount.</strong> Two installs on one home or office network share an address and collapse into one. The IP hash re-salts daily on purpose, so it can never be summed across days.</li>
+          <li><strong>Installs, not humans.</strong> Laptop plus desktop plus a server is three installs, one person.</li>
+          <li><strong>"Ever opted in" never shrinks.</strong> Uninstalls leave their install id behind, so it drifts upward forever.</li>
+          <li><strong>Before 2026-08-12</strong> the anonymous beacon fired once per <em>boot</em>, so earlier days on that tab count restarts, not installs.</li>
+          <li><strong>Before 2026-08-12</strong> the Worker rejected any ping listing an engine it did not recognise, so installs with <code>kilo</code> or <code>opencode</code> on PATH were dropped from the opt-in counts entirely. Days before that are undercounted by an unknown amount.</li>
+        </ul>
+      </div>
+
+      ${versionsCard(d)}
+      ${geoCard(geoWeek)}
+
+      <div class="card wide muted">Updated ${escapeHtml(d.generated_at)}. Stats are cached for one hour in KV; responses allow 5 minutes of HTTP caching.</div>
+    </div>
+  `;
+}
+
+function versionsCard(d) {
+  const rows = d.opens_versions_week;
+  // The field is additive: an older Worker does not send it. Show nothing then.
+  if (!Array.isArray(rows)) return "";
+  return `
+    <div class="card wide" id="versions-week">
+      <h2>Versions on active installs</h2>
+      <p class="muted">${escapeHtml(isoWeekRangeLabel(d.geo_week?.week_start))}. Same week as the location counts: the previous complete week if it has data, otherwise this week so far. Counts each install's first weekly beacon, excluding dev installs. This is the version at that beacon, not a live inventory. Versions with fewer than 3 installs are grouped as "Other (small buckets)".</p>
+      ${geoTable(rows, r => r.version === "other" ? "Other (small buckets)" : r.version)}
+    </div>
+  `;
+}
+
+// "Where installs are" card. country/region come from Cloudflare's edge
+// geolocation, computed once per beacon and never from anything the client
+// sends — see docs/telemetry.md. Counts installs (first_this_week=1 rows),
+// not beacons, over one ISO week; small buckets are already suppressed
+// server-side into an "other" row before this data leaves the Worker.
+function geoCard(geoWeek) {
+  if (!geoWeek || !Array.isArray(geoWeek.countries) || !Array.isArray(geoWeek.regions)) {
+    return `
+      <div class="card wide">
+        <h2>Where installs are</h2>
+        <p class="muted">Not yet available — this fills in once the Worker picks up the 2026-09-28 geo migration. No action needed here.</p>
+      </div>
+    `;
+  }
+  const us = geoWeek.us || 0;
+  const intl = geoWeek.intl || 0;
+  const usIntlTotal = us + intl;
+  const usPct = usIntlTotal ? Math.round(100 * us / usIntlTotal) : 0;
+  const weekLabel = isoWeekRangeLabel(geoWeek.week_start);
+  return `
+    <div class="card wide">
+      <h2>Where installs are</h2>
+      <p class="muted">${escapeHtml(weekLabel)}, counted per install (not per beacon). Country and region come from Cloudflare's edge geolocation for the request, never from the client — see <a href="https://github.com/amirfish1/claude-command-center/blob/main/docs/telemetry.md">telemetry.md</a>. Countries or regions with fewer than 3 installs in the week are folded into "other" before this reaches the browser, so no single rare location is ever singled out.</p>
+      <div class="two-col">
+        <div>
+          <h3 style="margin:0 0 8px;font-size:14px;font-weight:600;">US vs. outside the US</h3>
+          <div class="bar-track chart-hit" style="width:100%;height:14px" data-day="US vs. outside the US" data-tip="${us} US · ${intl} outside the US (${usPct}% US)">
+            <div class="bar-fill" style="width:${usPct}%"></div>
+          </div>
+          <p class="stat-sub" style="margin-top:6px">${us} US · ${intl} outside the US</p>
+        </div>
+        <div>
+          <h3 style="margin:0 0 8px;font-size:14px;font-weight:600;">Top countries</h3>
+          ${geoTable(geoWeek.countries, r => r.country === "other" ? "Other (small buckets)" : (r.country || "(unknown)"))}
+        </div>
+        <div>
+          <h3 style="margin:0 0 8px;font-size:14px;font-weight:600;">Top regions</h3>
+          ${geoTable(geoWeek.regions, r => r.region === "other"
+            ? "Other (small buckets)"
+            : `${r.region || "(unknown)"}${r.country ? ", " + r.country : ""}`)}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// ISO week Monday (UTC, "YYYY-MM-DD") -> "Week of Sep 21-27, 2026 (UTC)".
+function isoWeekRangeLabel(weekStartIso) {
+  if (typeof weekStartIso !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(weekStartIso)) {
+    return "One ISO week";
+  }
+  const start = new Date(`${weekStartIso}T00:00:00Z`);
+  const end = new Date(start.getTime() + 6 * 86400000);
+  const fmt = (d) => d.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+  return `Week of ${fmt(start)}-${end.getUTCDate()}, ${end.getUTCFullYear()} (UTC)`;
+}
+
+function geoTable(rows, labelFn) {
+  if (!rows || !rows.length) return '<p class="muted">No data yet.</p>';
+  const max = Math.max(1, ...rows.map(r => r.installs || 0));
+  const total = rows.reduce((acc, r) => acc + (r.installs || 0), 0);
+  return `
+    <table>
+      <tbody>
+        ${rows.map(r => {
+          const label = labelFn(r);
+          const count = r.installs || 0;
+          const pct = total ? Math.round(100 * count / total) : 0;
+          return `
+          <tr>
+            <td>${escapeHtml(label)}</td>
+            <td class="num">${count}</td>
+            <td><div class="bar-track chart-hit" style="width:80px" data-day="${escapeHtml(label)}" data-tip="${count} installs (${pct}%)"><div class="bar-fill" style="width:${Math.round(100 * count / max)}%"></div></div></td>
+          </tr>`;
+        }).join("")}
+      </tbody>
+    </table>
+  `;
+}
+
+function renderOptIn(d) {
+  const t = d.totals || {};
+  const pings = d.pings_by_day || [];
+  const pings90 = fillDailyRows(pings, 90, ["active_installs", "active_installs_all"]);
+  const versions = d.versions || [];
+  const platforms = d.platforms || [];
+  const sessionsTodayAll = d.sessions_today_per_install || [];
+  const today = pings[0] && pings[0].active_installs || 0;
+  // Real distinct-install counts from the Worker. Older Worker deploys
+  // don't send them; fall back to the busiest-day approximation and say so.
+  const last7 = t.active_7d;
+  const last30 = t.active_30d;
+  const approx30 = uniqueInstallsFromBuckets(pings.slice(0, 30));
+  return `
+    <p class="tab-intro">
+      <strong>Legacy — retired 2026-09-28.</strong> No CCC build made after that date sends this ping;
+      older builds can still send it. These counts do not cover current builds. The anonymous beacon
+      tab is now the primary daily/weekly/monthly usage estimate for every install, not just the ones
+      that opted in.
+      <br>Richer payload — install id, version, engines on PATH, last-active date, sessions in last 24h.
+      Fired once per UTC day, only after the user clicked <em>Enable</em> on the (now-removed) dashboard banner.
+      <br><strong>"Active today" is a floor</strong>: it only ever counted installs that opted in.
+    </p>
+    <div class="grid">
+      <div class="card">
+        <h2>Distinct opt-in installs</h2>
+        <div class="stat-big">${t.distinct_installs ?? 0}</div>
+        <div class="stat-sub">lifetime, deduped by install id</div>
+      </div>
+      <div class="card">
+        <h2>Active today</h2>
+        <div class="stat-big">${today}</div>
+        <div class="stat-sub">opt-in installs that ran today (a floor; see the anonymous tab for the best estimate)</div>
+      </div>
+      <div class="card">
+        <h2>Active last 7d</h2>
+        <div class="stat-big">${last7 ?? "—"}</div>
+        <div class="stat-sub">distinct install ids over 7 days</div>
+      </div>
+      <div class="card">
+        <h2>Active last 30d</h2>
+        <div class="stat-big">${last30 ?? approx30}</div>
+        <div class="stat-sub">${last30 === undefined ? "busiest single day (worker predates the 30d count)" : "distinct install ids over 30 days"}</div>
+      </div>
+      <div class="card">
+        <h2>Total opt-in pings</h2>
+        <div class="stat-big">${t.total_pings ?? 0}</div>
+        <div class="stat-sub">all-time count</div>
+      </div>
+
+      <div class="card wide">
+        <h2>Active installs by day (last 3 months)</h2>
+        ${timelineChart(pings90, "active_installs", { stroke: "#4ade80", fill: "rgba(74,222,128,0.18)", tip: r => `${r.active_installs ?? 0} opt-in installs active` })}
+        <details style="margin-top:10px">
+          <summary class="muted" style="cursor:pointer">exact daily numbers</summary>
+          <div style="margin-top:10px">${dayBars(pings, "active_installs")}</div>
+        </details>
+        <p class="muted">Same install pinging twice in a day counts once.</p>
+      </div>
+
+      <div class="card">
+        <h2>Legacy versions: installs from before v5.34</h2>
+        <p class="muted">All-time opt-in ping counts. These do not show the current beacon version mix.</p>
+        ${rankTable(versions, "version", "installs")}
+      </div>
+      <div class="card">
+        <h2>Platforms</h2>
+        ${rankTable(platforms, "platform", "installs")}
+      </div>
+
+      <div class="card wide">
+        <h2>Recently active opt-in installs</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>install</th>
+              <th>last seen</th>
+              <th class="num">sessions in 24h</th>
+              <th class="num">active time today</th>
+              <th class="num">lifetime sessions</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${sessionsTodayAll.slice(0, 15).map(r => `
+              <tr>
+                <td><span class="pill">${escapeHtml(r.install_id_prefix)}…</span></td>
+                <td class="muted">${escapeHtml(r.last_seen.slice(0, 10))}</td>
+                <td class="num">${r.latest_sessions_today ?? "—"}</td>
+                <td class="num">${formatActive(r.latest_active_seconds_today)}</td>
+                <td class="num">${r.latest_total_sessions_managed ?? "—"}</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+        <p class="muted">Only the first 8 chars of the install id are shown. Active time = dashboard tab visible time today (30s granularity). Lifetime sessions = all-time JSONL count on that machine. Empty cells mean the install is on an older schema (pre-4.10.0 for sessions, pre-this-release for active/lifetime).</p>
+      </div>
+
+      <div class="card wide muted">Updated ${escapeHtml(d.generated_at)}. Stats are cached for one hour in KV; responses allow 5 minutes of HTTP caching.</div>
+    </div>
+  `;
+}
+
+function renderBeacon(d) {
+  const t = d.totals || {};
+  const opens = d.opens_by_day || [];
+  const opens90 = fillDailyRows(opens, 90, ["boots", "distinct_ips", "boots_all", "distinct_ips_all"]);
+  const opensToday = opens[0] && opens[0].boots || 0;
+  const ipsToday = opens[0] && (opens[0].distinct_ips ?? 0);
+  const opens7 = sumBuckets(opens.slice(0, 7), "boots");
+  const opens30 = sumBuckets(opens.slice(0, 30), "boots");
+  return `
+    <p class="tab-intro">
+      Fires at most <strong>once per UTC day</strong> from any running CCC install. The payload includes schema, version, platform, dev status, and weekly/monthly flags. It has <strong>no install id</strong>.
+      We persist a daily-rotated <code>SHA-256(date || secret || ip)</code> so we can count distinct IPs per day without storing the raw IP or linking the same machine across days.
+      Not gated on opt-in (because no identifier). <code>CCC_TELEMETRY_DISABLED=1</code> kills it.
+      <br><strong>Before 2026-08-12</strong> this beacon fired once per <em>server boot</em> instead, so earlier days count restarts, not installs — one machine restarting 20 times looked like 20 events, and an install left running for a week looked like none at all. Days from 2026-08-12 onward are one event per install per day.
+    </p>
+    <div class="grid">
+      ${versionsCard(d)}
+      <div class="card">
+        <h2>Installs that ran today</h2>
+        <div class="stat-big">${opensToday}</div>
+        <div class="stat-sub">one beacon per install per day</div>
+      </div>
+      <div class="card">
+        <h2>Distinct IPs today</h2>
+        <div class="stat-big">${ipsToday}</div>
+        <div class="stat-sub">unique sources, hashed daily salt — installs sharing a network collapse into one</div>
+      </div>
+      <div class="card">
+        <h2>Beacons last 7d</h2>
+        <div class="stat-big">${opens7}</div>
+        <div class="stat-sub">install-days, summed (not unique installs)</div>
+      </div>
+      <div class="card">
+        <h2>Beacons last 30d</h2>
+        <div class="stat-big">${opens30}</div>
+        <div class="stat-sub">install-days, summed (not unique installs)</div>
+      </div>
+
+      <div class="card wide">
+        <h2>Distinct IPs by day (last 3 months)</h2>
+        ${timelineChart(opens90, "distinct_ips", { stroke: "#ffd266", fill: "rgba(255,210,102,0.18)", tip: r => `${r.distinct_ips ?? 0} distinct IPs · ${r.boots ?? 0} beacons` })}
+        <p class="muted">This is the closest thing here to a daily-active-installs line. It undercounts installs behind one shared address, and before 2026-08-12 it only saw machines that happened to restart that day. Empty days mean no beacon fired (rows captured before 2026-06-08 had no ip_hash column yet).</p>
+      </div>
+
+      <div class="card wide">
+        <h2>Total beacons by day (last 3 months)</h2>
+        ${timelineChart(opens90, "boots", { stroke: "#2563eb", fill: "rgba(37,99,235,0.18)", tip: r => `${r.boots ?? 0} beacons · ${r.distinct_ips ?? 0} distinct IPs` })}
+        <details style="margin-top:10px">
+          <summary class="muted" style="cursor:pointer">exact daily numbers</summary>
+          <div style="margin-top:10px">
+            <table>
+              <thead><tr><th>day</th><th class="num">beacons</th><th class="num">distinct IPs</th></tr></thead>
+              <tbody>
+                ${opens.slice(0, 14).map(r => `
+                  <tr>
+                    <td class="muted">${escapeHtml(r.day)}</td>
+                    <td class="num">${r.boots}</td>
+                    <td class="num">${r.distinct_ips ?? "—"}</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        </details>
+      </div>
+
+      <div class="card wide muted">Updated ${escapeHtml(d.generated_at)}. Stats are cached for one hour in KV; responses allow 5 minutes of HTTP caching.</div>
+    </div>
+  `;
+}
+
+function renderDownloads(d) {
+  const rows = d.downloads_by_day || [];
+  const rows90 = fillDailyRows(rows, 90, ["download_clicks"]);
+  const today = rows[0] && rows[0].download_clicks || 0;
+  const last30 = sumBuckets(rows.slice(0, 30), "download_clicks");
+  return `
+    <p class="tab-intro">
+      Anonymous landing-page CTA clicks. No cookie, identifier, fingerprint,
+      IP, User-Agent, Referer, or request body is stored. Repeated clicks count
+      again; this is not unique people or completed installs.
+    </p>
+    <div class="grid">
+      <div class="card">
+        <h2>Site download clicks</h2>
+        <div class="stat-big">${d.totals?.total_downloads ?? 0}</div>
+        <div class="stat-sub">all time</div>
+      </div>
+      <div class="card">
+        <h2>Clicks today</h2>
+        <div class="stat-big">${today}</div>
+        <div class="stat-sub">landing-page CTA clicks</div>
+      </div>
+      <div class="card">
+        <h2>Clicks last 30d</h2>
+        <div class="stat-big">${last30}</div>
+        <div class="stat-sub">repeated clicks included</div>
+      </div>
+      <div class="card wide">
+        <h2>Site download clicks by day (last 3 months)</h2>
+        ${timelineChart(rows90, "download_clicks", { stroke: "#ffd266", fill: "rgba(255,210,102,0.18)", tip: r => `${r.download_clicks ?? 0} download clicks` })}
+        <div style="margin-top:10px">${dayBars(rows, "download_clicks")}</div>
+      </div>
+      <div class="card wide muted">Updated ${escapeHtml(d.generated_at)}. Stats are cached for one hour in KV; responses allow 5 minutes of HTTP caching.</div>
+    </div>
+  `;
+}
+
+function dayBars(rows, key) {
+  if (!rows.length) return '<p class="muted">No data yet.</p>';
+  const max = Math.max(1, ...rows.map(r => r[key]));
+  return `
+    <table>
+      <thead><tr><th>day</th><th class="num">count</th><th></th></tr></thead>
+      <tbody>
+        ${rows.slice(0, 14).map(r => `
+          <tr>
+            <td class="muted">${escapeHtml(r.day)}</td>
+            <td class="num">${r[key]}</td>
+            <td><div class="bar-track" style="width:160px"><div class="bar-fill" style="width:${Math.round(100 * r[key] / max)}%"></div></div></td>
+          </tr>
+        `).join("")}
+      </tbody>
+    </table>
+  `;
+}
+
+function fillDailyRows(rows, count, keys) {
+  const byDay = new Map(rows.map(row => [row.day, row]));
+  const result = [];
+  const now = new Date();
+  const today = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+  for (let offset = 0; offset < count; offset++) {
+    const date = new Date(today);
+    date.setUTCDate(today.getUTCDate() - offset);
+    const day = date.toISOString().slice(0, 10);
+    result.push(byDay.get(day) || Object.fromEntries([["day", day], ...keys.map(key => [key, 0])]));
+  }
+  return result;
+}
+
+// Inline SVG timeline chart. rows = [{day, <key>}, ...] in DESCENDING
+// date order (most recent first); we reverse for left-to-right time flow.
+// fillColor + strokeColor are hex strings; height/width are CSS px.
+function timelineChart(rows, key, opts) {
+  const opt = opts || {};
+  const strokeColor = opt.stroke || "#2563eb";
+  const fillColor = opt.fill || "rgba(37,99,235,0.18)";
+  const w = opt.width || 1000;
+  const h = opt.height || 160;
+  const padL = 36, padR = 12, padT = 14, padB = 26;
+  if (!rows.length) return '<p class="muted">No data yet.</p>';
+  // Reverse to ascending time order, drop missing values.
+  const tipFn = opt.tip || (r => `${r[key] ?? 0}`);
+  const points = rows.slice().reverse().map(r => ({
+    day: r.day,
+    val: typeof r[key] === "number" ? r[key] : 0,
+    tip: tipFn(r),
+  }));
+  const max = Math.max(1, ...points.map(p => p.val));
+  // Round max up to next "nice" tick for the Y-axis label.
+  const tick = niceCeil(max);
+  const plotW = w - padL - padR;
+  const plotH = h - padT - padB;
+  const stepX = points.length > 1 ? plotW / (points.length - 1) : 0;
+  const xy = points.map((p, i) => {
+    const x = padL + (points.length === 1 ? plotW / 2 : stepX * i);
+    const y = padT + plotH * (1 - p.val / tick);
+    return { x, y, p };
+  });
+  const linePath = xy.map((d, i) => `${i === 0 ? "M" : "L"}${d.x.toFixed(1)},${d.y.toFixed(1)}`).join(" ");
+  const areaPath = `${linePath} L${xy[xy.length - 1].x.toFixed(1)},${(padT + plotH).toFixed(1)} L${xy[0].x.toFixed(1)},${(padT + plotH).toFixed(1)} Z`;
+  // X axis labels: first, mid, last
+  const tickIdx = points.length <= 2 ? [0, points.length - 1] : [0, Math.floor((points.length - 1) / 2), points.length - 1];
+  const xTicks = tickIdx.map(i => ({ x: xy[i].x, label: points[i].day.slice(5) })); // MM-DD
+  return `
+    <div class="chart-wrap">
+      <svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" class="chart-svg" role="img" aria-label="Timeline of ${escapeHtml(key)}">
+        <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + plotH}" stroke="#1d2632" stroke-width="1"/>
+        <line x1="${padL}" y1="${padT + plotH}" x2="${w - padR}" y2="${padT + plotH}" stroke="#1d2632" stroke-width="1"/>
+        <line x1="${padL}" y1="${padT}" x2="${w - padR}" y2="${padT}" stroke="#1d2632" stroke-width="1" stroke-dasharray="2,4"/>
+        <text x="${padL - 6}" y="${padT + 4}" text-anchor="end" font-size="11" fill="#8a96a8">${tick}</text>
+        <text x="${padL - 6}" y="${padT + plotH + 4}" text-anchor="end" font-size="11" fill="#8a96a8">0</text>
+        <path d="${areaPath}" fill="${fillColor}"/>
+        <path d="${linePath}" fill="none" stroke="${strokeColor}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+        ${xy.map(d => `<circle cx="${d.x.toFixed(1)}" cy="${d.y.toFixed(1)}" r="2.5" fill="${strokeColor}"/>`).join("")}
+        ${xy.map(d => {
+          // Full-height column per day so hovering anywhere above a day
+          // shows its value, not just the 2.5px dot.
+          const half = (stepX || plotW) / 2;
+          return `<rect class="chart-hit" x="${(d.x - half).toFixed(1)}" y="${padT}" width="${(2 * half).toFixed(1)}" height="${plotH}" data-day="${escapeHtml(d.p.day)}" data-tip="${escapeHtml(d.p.tip)}"/>`;
+        }).join("")}
+        ${xTicks.map(t => `<text x="${t.x}" y="${h - 8}" text-anchor="middle" font-size="11" fill="#8a96a8">${escapeHtml(t.label)}</text>`).join("")}
+      </svg>
+    </div>
+  `;
+}
+
+function niceCeil(n) {
+  if (n <= 5) return Math.max(1, Math.ceil(n));
+  if (n <= 10) return 10;
+  if (n <= 20) return 20;
+  if (n <= 50) return Math.ceil(n / 10) * 10;
+  if (n <= 100) return Math.ceil(n / 25) * 25;
+  if (n <= 1000) return Math.ceil(n / 100) * 100;
+  return Math.ceil(n / 1000) * 1000;
+}
+
+function rankTable(rows, labelKey, countKey) {
+  if (!rows.length) return '<p class="muted">No data yet.</p>';
+  const max = Math.max(1, ...rows.map(r => r[countKey]));
+  return `
+    <table>
+      <tbody>
+        ${rows.map(r => `
+          <tr>
+            <td>${escapeHtml(r[labelKey] || "(unknown)")}</td>
+            <td class="num">${r[countKey]}</td>
+            <td><div class="bar-track" style="width:80px"><div class="bar-fill" style="width:${Math.round(100 * r[countKey] / max)}%"></div></div></td>
+          </tr>
+        `).join("")}
+      </tbody>
+    </table>
+  `;
+}
+
+function uniqueInstallsFromBuckets(rows) {
+  if (!rows.length) return 0;
+  return Math.max(...rows.map(r => r.active_installs || 0));
+}
+
+function sumBuckets(rows, key) {
+  return rows.reduce((acc, r) => acc + (r[key] || 0), 0);
+}
+
+function formatActive(seconds) {
+  if (typeof seconds !== "number") return "—";
+  if (seconds < 60) return `${seconds}s`;
+  const m = Math.floor(seconds / 60);
+  if (m < 60) return `${m}m`;
+  const h = Math.floor(m / 60);
+  const remM = m - h * 60;
+  return remM ? `${h}h ${remM}m` : `${h}h`;
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+const chartTip = document.createElement("div");
+chartTip.id = "chartTip";
+document.body.appendChild(chartTip);
+function showChartTip(hit, x, y) {
+  chartTip.innerHTML = `<div class="tip-day">${escapeHtml(hit.dataset.day)}</div><div>${escapeHtml(hit.dataset.tip)}</div>`;
+  chartTip.style.display = "block";
+  const w = chartTip.offsetWidth;
+  chartTip.style.left = `${Math.min(x + 12, window.innerWidth - w - 8)}px`;
+  chartTip.style.top = `${y - 48}px`;
+}
+document.addEventListener("pointermove", e => {
+  const hit = e.target.closest && e.target.closest(".chart-hit");
+  if (hit) showChartTip(hit, e.clientX, e.clientY);
+  else if (!document.querySelector(".chart-hit.pinned")) chartTip.style.display = "none";
+});
+document.addEventListener("click", e => {
+  document.querySelectorAll(".chart-hit.pinned").forEach(h => h.classList.remove("pinned"));
+  const hit = e.target.closest && e.target.closest(".chart-hit");
+  if (hit) { hit.classList.add("pinned"); showChartTip(hit, e.clientX, e.clientY); }
+  else chartTip.style.display = "none";
+});
+
+document.querySelectorAll(".tab").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab").forEach(b => {
+      b.classList.toggle("active", b === btn);
+      b.setAttribute("aria-selected", b === btn ? "true" : "false");
+    });
+    renderActiveTab();
+  });
+});
+
+load();
+</script>
+</body>
+</html>

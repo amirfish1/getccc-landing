@@ -1,0 +1,2 @@
+/* Scope descriptions remain available through aria-describedby, without UI. */
+.settings-scope-container[hidden], .settings-scope-help[hidden] {display:none!important}

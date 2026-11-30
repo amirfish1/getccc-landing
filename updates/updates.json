@@ -1,0 +1,55 @@
+{
+  "updates": [
+    {
+      "slug": "decisions-and-a-clearer-workspace",
+      "title": "Find the decisions holding up your agents",
+      "summary": "Review owner questions in one inbox, track sessions through completion, and manage connections and voice setup in one place.",
+      "date": "2026-11-02",
+      "version": "5.43.0",
+      "problem_family": "needs-you",
+      "family_label": "Know what needs you",
+      "url": "https://getccc.dev/updates/decisions-and-a-clearer-workspace.html",
+      "og_image": "https://getccc.dev/updates/assets/og-default.png",
+      "tags": [
+        "decisions",
+        "sessions",
+        "settings",
+        "mobile"
+      ]
+    },
+    {
+      "slug": "one-board-every-session",
+      "title": "Every coding-agent session on your machine, on one board",
+      "summary": "Nine terminal tabs and no idea which session is which. CCC reads each engine's on-disk state and puts the whole fleet on one local board.",
+      "date": "2026-07-10",
+      "version": "5.6.0",
+      "problem_family": "see-everything",
+      "family_label": "See everything",
+      "url": "https://getccc.dev/updates/one-board-every-session.html",
+      "og_image": "https://getccc.dev/images/social-preview.png",
+      "tags": [
+        "see-everything",
+        "board",
+        "attach",
+        "fleet"
+      ]
+    },
+    {
+      "slug": "project-tree-by-objects",
+      "title": "Group your agent sessions the way you think about the work",
+      "summary": "A flat list of sessions stops meaning anything past a dozen. The project tree groups them under nestable objects, so strategy stays above the churn.",
+      "date": "2026-06-25",
+      "version": "5.4.0",
+      "problem_family": "organize",
+      "family_label": "Organize",
+      "url": "https://getccc.dev/updates/project-tree-by-objects.html",
+      "og_image": "https://getccc.dev/images/social-preview.png",
+      "tags": [
+        "organize",
+        "project-tree",
+        "objects",
+        "sessions"
+      ]
+    }
+  ]
+}

@@ -2,37 +2,1579 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="robots" content="noindex">
-<noscript><meta http-equiv="refresh" content="0; url=https://ccc.amirfish.ai/"></noscript>
-<link rel="canonical" href="https://ccc.amirfish.ai/">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CCC: Your agents are on call. You are not.</title>
-<meta name="description" content="Bugs and the tickets you hand off go into a queue that worker agents pick up and fix. CCC messages you when it needs a real decision and takes your answer from the same thread.">
-<meta property="og:type" content="website">
-<meta property="og:url" content="https://getccc.dev/">
+<meta name="description" content="CCC puts coding agents on call for your product. Bugs and tickets go into a queue that worker agents fix. It messages you for a real decision and takes your reply.">
+<link rel="canonical" href="https://getccc.dev">
+<link rel="icon" href="/brand/favicon.svg" type="image/svg+xml">
+
 <meta property="og:title" content="CCC: Your agents are on call. You are not.">
 <meta property="og:description" content="Bugs and the tickets you hand off go into a queue that worker agents pick up and fix. CCC messages you when it needs a real decision and takes your answer from the same thread.">
-<meta property="og:image" content="https://ccc.amirfish.ai/images/social-preview.png?v=6">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://getccc.dev">
+<meta property="og:image" content="https://getccc.dev/images/social-preview.png?v=6">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="CCC: Your agents are on call. You are not.">
-<meta name="twitter:image" content="https://ccc.amirfish.ai/images/social-preview.png?v=6">
+<meta name="twitter:image" content="https://getccc.dev/images/social-preview.png?v=6">
+
+<style>
+  :root {
+    --bg: #0a0d11;
+    --bg-2: #11151b;
+    --bg-3: #161b22;
+    --bg-4: #1c232b;
+    --fg: #e6ebf2;
+    --fg-dim: #9aa3ad;
+    --fg-mute: #7f8791;
+    --line: #232830;
+    --line-strong: #2e343d;
+    --orange: #f5a623;
+    --orange-soft: rgba(245, 166, 35, 0.12);
+    --green: #6ee7b7;
+    --green-bright: #4dd599;
+    --green-soft: rgba(77, 213, 153, 0.10);
+    --blue: #8fb3ff;
+    --purple: #bd9bff;
+    --red: #ff7a66;
+    --code-bg: #0a0c0f;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--fg); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+  body { line-height: 1.5; }
+  a { color: var(--fg); text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; }
+  a:hover { text-decoration-color: var(--orange); }
+  code, pre, kbd { font-family: var(--mono); font-size: 0.92em; }
+  [id] { scroll-margin-top: 72px; }
+
+  /* Layout */
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+  .wrap-narrow { max-width: 880px; margin: 0 auto; padding: 0 24px; }
+
+  /* Nav */
+  header.nav {
+    border-bottom: 1px solid var(--line);
+    background: rgba(10, 13, 17, 0.85);
+    backdrop-filter: blur(8px);
+    position: sticky; top: 0; z-index: 10;
+  }
+  .nav-inner { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding-top: 14px; padding-bottom: 14px; }
+  .brand { font-family: var(--mono); font-size: 14px; letter-spacing: 0.02em; display: flex; align-items: center; gap: 10px; flex-shrink: 0; white-space: nowrap; }
+  .brand .dot { display: inline-block; width: 8px; height: 8px; background: var(--orange); border-radius: 50%; box-shadow: 0 0 12px var(--orange); }
+  .brand .version { font-size: 11px; color: var(--orange); background: var(--orange-soft); padding: 2px 8px; border-radius: 999px; border: 1px solid rgba(245, 166, 35, 0.4); }
+  .nav-links { display: flex; gap: 22px; font-size: 14px; align-items: center; }
+  .nav-links a { text-decoration: none; color: var(--fg-dim); }
+  .nav-links a:hover { color: var(--fg); }
+  @media (max-width: 860px) { .nav-links { gap: 16px; } .nav-links a.nav-extra { display: none; } }
+  @media (max-width: 640px) { .nav-links a:not(.download-link):not(.gh) { display: none; } .brand .version { display: none; } }
+  @media (max-width: 360px) { .nav-links a.download-link { display: none; } }
+  @media (max-width: 420px) { .brand { font-size: 13px; gap: 8px; } }
+
+  /* Hero */
+  .hero { padding: 70px 0 40px; position: relative; }
+  .hero::before {
+    content: "";
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 800px 400px at 15% 10%, rgba(245, 166, 35, 0.10), transparent 60%),
+      radial-gradient(ellipse 600px 300px at 85% 30%, rgba(110, 231, 183, 0.06), transparent 60%);
+    pointer-events: none;
+  }
+  .hero-inner { position: relative; }
+  .hero-grid {
+    display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+    column-gap: 52px; row-gap: 0; align-items: center; text-align: left;
+  }
+  .hero-copy { grid-column: 1; grid-row: 1; align-self: end; }
+  .hero-actions { grid-column: 1; grid-row: 2; align-self: start; }
+  .hero-thread { grid-column: 2; grid-row: 1 / span 2; }
+  @media (max-width: 900px) {
+    .hero { padding: 44px 0 32px; }
+    .hero-grid { grid-template-columns: minmax(0, 1fr); }
+    .hero-copy, .hero-actions, .hero-thread { grid-column: 1; grid-row: auto; }
+    .hero-thread { margin: 30px 0 6px; order: 3; }
+  }
+  .eyebrow {
+    font-family: var(--mono); font-size: 12px; color: var(--green-bright);
+    letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 22px;
+    display: flex; align-items: center; gap: 6px 10px; flex-wrap: wrap;
+  }
+  .eyebrow span { white-space: nowrap; }
+  .eyebrow .sep { color: var(--fg-mute); }
+  @media (max-width: 480px) { .eyebrow { gap: 6px 14px; } .eyebrow .sep { display: none; } }
+  .eyebrow .badge {
+    background: var(--orange); color: #0a0d11;
+    padding: 3px 8px; border-radius: 4px; font-weight: 700;
+    letter-spacing: 0.05em;
+  }
+  h1.hero-title {
+    font-size: clamp(38px, 5.4vw, 66px);
+    line-height: 1.04; letter-spacing: -0.025em;
+    margin: 0 0 22px; font-weight: 700;
+  }
+  h1.hero-title .orange {
+    color: var(--orange);
+    background: linear-gradient(90deg, #f5a623, #ff7a66);
+    -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  h1.hero-title .dim { color: var(--fg-dim); }
+  .lede { font-size: 19px; color: var(--fg-dim); max-width: 56ch; margin: 0 0 12px; }
+  .lede .tag { color: var(--fg); }
+  .cta-row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; justify-content: center; }
+  .hero .cta-row { margin-top: 22px; justify-content: flex-start; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 13px 22px; border-radius: 8px;
+    font-family: var(--mono); font-size: 14px;
+    text-decoration: none; border: 1px solid var(--line-strong);
+    background: var(--bg-2); color: var(--fg);
+    transition: border-color 120ms, transform 120ms, background 120ms;
+  }
+  .btn:hover { border-color: var(--orange); }
+  .btn-primary { background: var(--orange); color: #0a0d11; border-color: var(--orange); font-weight: 600; }
+  .btn-primary:hover { transform: translateY(-1px); background: #ffb930; }
+  .btn .arrow { transition: transform 120ms; }
+  .btn:hover .arrow { transform: translateX(2px); }
+  .btn-soft { background: transparent; border-color: var(--line-strong); color: var(--fg-dim); }
+  .btn-soft:hover { color: var(--fg); border-color: var(--orange); }
+  .download-cta {
+    justify-content: center;
+    min-width: 220px;
+    padding: 16px 32px;
+    font-size: 16px;
+    letter-spacing: 0.055em;
+    box-shadow: 0 14px 34px -18px rgba(245, 166, 35, 0.8);
+  }
+  .download-meta {
+    margin: 13px 0 0;
+    color: var(--fg-mute);
+    font: 12px/1.6 var(--mono);
+  }
+  .download-meta a { color: var(--fg-dim); }
+  @media (max-width: 480px) {
+    .hero .cta-row .btn { width: 100%; justify-content: center; }
+  }
+
+  /* Message thread: plain message text, as the program sends it */
+  .thread {
+    border: 1px solid var(--line); border-radius: 14px; overflow: hidden;
+    background: var(--bg-2); text-align: left;
+    box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.7);
+  }
+  .thread-head {
+    padding: 10px 16px; background: var(--bg-3); border-bottom: 1px solid var(--line);
+    font-family: var(--mono); font-size: 12px; color: var(--fg-mute);
+  }
+  .thread-body { padding: 16px; display: grid; gap: 14px; }
+  .msg { min-width: 0; max-width: 94%; }
+  .msg-who {
+    font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--fg-mute); margin-bottom: 6px;
+  }
+  .msg pre, pre.sample {
+    margin: 0; padding: 14px 16px; background: var(--code-bg);
+    border: 1px solid var(--line); border-radius: 10px;
+    white-space: pre-wrap; overflow-wrap: anywhere;
+    font-size: 13.5px; line-height: 1.55; color: var(--fg);
+  }
+  .msg.you { justify-self: end; }
+  .msg.you .msg-who { text-align: right; color: var(--orange); }
+  .msg.you pre { border-color: rgba(245, 166, 35, 0.45); background: var(--orange-soft); }
+  .thread-foot {
+    padding: 10px 16px; border-top: 1px solid var(--line);
+    font-size: 12.5px; color: var(--fg-mute);
+  }
+
+  /* Icons */
+  .ico { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+  .ico.lg { width: 22px; height: 22px; }
+
+  /* Chat bubbles: an illustration that carries the message text CCC sends */
+  .chat { display: grid; gap: 8px; padding: 16px 14px 18px; }
+  .chat.mini { background: #0b0e13; border: 1px solid var(--line); border-radius: 18px; padding: 14px; min-width: 0; }
+  .chat-who { font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--fg-mute); }
+  .chat-who.right { text-align: right; color: var(--orange); }
+  .chat-who.cust { color: var(--blue); }
+  .b {
+    max-width: 90%; min-width: 0; padding: 10px 13px; border-radius: 18px;
+    font-size: 14px; line-height: 1.42; white-space: pre-wrap; overflow-wrap: anywhere;
+  }
+  .b b { font-weight: 700; }
+  .b.in { justify-self: start; background: #1d232c; color: var(--fg); border-bottom-left-radius: 6px; }
+  .b.out { justify-self: end; background: var(--orange); color: #0a0d11; font-weight: 600; border-bottom-right-radius: 6px; }
+  .b.cust { justify-self: start; background: rgba(143, 179, 255, 0.13); border: 1px solid rgba(143, 179, 255, 0.35); color: var(--fg); border-bottom-left-radius: 6px; }
+  .chat-gap { justify-self: center; font-family: var(--mono); font-size: 11px; color: var(--fg-mute); padding: 2px 0; }
+  @keyframes pop-in {
+    from { opacity: 0; transform: translateY(10px) scale(0.96); }
+    to   { opacity: 1; transform: none; }
+  }
+  .is-visible .chat.play > * {
+    opacity: 0; animation: pop-in 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    animation-delay: calc(0.5s + var(--i, 0) * 0.85s);
+  }
+
+  /* The phone in the hero */
+  .phone-wrap { position: relative; max-width: 400px; margin: 0 auto; }
+  .phone-wrap::before {
+    content: ""; position: absolute; inset: -6% -14%;
+    background: radial-gradient(closest-side, rgba(245, 166, 35, 0.22), transparent 72%);
+    pointer-events: none;
+  }
+  @media (max-width: 640px) { .phone-wrap::before { left: 0; right: 0; } }
+  .phone {
+    position: relative; border-radius: 36px; padding: 10px;
+    background: linear-gradient(160deg, #2c333d, #14181e);
+    border: 1px solid #3a424d;
+    box-shadow: 0 50px 90px -40px rgba(0, 0, 0, 0.9);
+  }
+  .phone-screen { border-radius: 27px; overflow: hidden; background: #0b0e13; }
+  .phone-top { display: flex; align-items: center; gap: 10px; padding: 13px 16px; background: #131820; border-bottom: 1px solid var(--line); }
+  .phone-avatar {
+    width: 34px; height: 34px; border-radius: 50%; background: var(--orange); color: #0a0d11;
+    display: grid; place-items: center; font-family: var(--mono); font-weight: 700; font-size: 11px;
+  }
+  .phone-name { font-weight: 600; font-size: 14.5px; line-height: 1.25; }
+  .phone-sub { font-size: 12px; color: var(--green-bright); display: flex; align-items: center; gap: 6px; }
+  .phone-sub::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--green-bright); box-shadow: 0 0 8px var(--green-bright); }
+  .phone-cap { position: relative; margin: 14px auto 0; max-width: 400px; text-align: center; font-size: 12.5px; color: var(--fg-mute); }
+
+  /* Channel chips under the headline */
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 0; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 7px; white-space: nowrap;
+    padding: 6px 12px; border-radius: 999px; font-size: 13.5px; color: var(--fg);
+    background: var(--bg-2); border: 1px solid var(--line-strong);
+  }
+  .chip .ico { width: 15px; height: 15px; color: var(--orange); }
+
+  /* How a bug moves */
+  .flow-title {
+    text-align: center; font-family: var(--mono); font-size: 12px; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--fg-mute); margin: 64px 0 22px;
+  }
+  .flow {
+    display: grid; align-items: stretch;
+    grid-template-columns: minmax(0, 1fr) 34px minmax(0, 1fr) 34px minmax(0, 1fr) 34px minmax(0, 1fr);
+  }
+  .flow-col { display: flex; flex-direction: column; min-width: 0; }
+  .flow-label {
+    font-family: var(--mono); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase;
+    color: var(--green-bright); margin-bottom: 10px;
+  }
+  .flow-label.you { color: var(--orange); }
+  .flow-label.cust { color: var(--blue); }
+  .flow-card {
+    flex: 1; background: var(--bg-2); border: 1px solid var(--line); border-radius: 14px;
+    padding: 14px; display: grid; gap: 10px; align-content: start; min-width: 0;
+  }
+  .flow-card--you { border-color: rgba(245, 166, 35, 0.5); box-shadow: 0 0 70px -22px rgba(245, 166, 35, 0.45); }
+  .flow-card p { margin: 0; font-size: 13.5px; color: var(--fg-dim); }
+  .flow-card .b { font-size: 13px; max-width: 100%; }
+  .src-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
+  .src-list li {
+    display: flex; align-items: center; gap: 9px; font-size: 13.5px;
+    padding: 7px 10px; background: var(--bg-3); border: 1px solid var(--line); border-radius: 9px;
+  }
+  .src-list .ico { width: 16px; height: 16px; color: var(--green-bright); }
+  .flow-arrow { position: relative; align-self: center; height: 2px; margin: 26px 6px 0; background: var(--line-strong); }
+  .flow-arrow::before {
+    content: ""; position: absolute; right: -2px; top: -4px;
+    border-left: 7px solid var(--line-strong); border-top: 5px solid transparent; border-bottom: 5px solid transparent;
+  }
+  .flow-arrow::after {
+    content: ""; position: absolute; top: -3px; left: 0; width: 8px; height: 8px; border-radius: 50%;
+    background: var(--green-bright); box-shadow: 0 0 10px var(--green-bright);
+    animation: flow-x 1.8s linear infinite;
+  }
+  .flow-arrow.you::after { background: var(--orange); box-shadow: 0 0 10px var(--orange); animation-delay: 0.6s; }
+  .flow-arrow.cust::after { background: var(--blue); box-shadow: 0 0 10px var(--blue); animation-delay: 1.2s; }
+  @keyframes flow-x {
+    from { left: -4px; opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; }
+    to { left: calc(100% - 6px); opacity: 0; }
+  }
+  @keyframes flow-y {
+    from { top: -4px; opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; }
+    to { top: calc(100% - 6px); opacity: 0; }
+  }
+  @media (max-width: 900px) {
+    .flow { grid-template-columns: minmax(0, 1fr); }
+    .flow-title { margin-top: 44px; }
+    .flow-arrow { width: 2px; height: 32px; margin: 8px auto; }
+    .flow-arrow::before {
+      right: -4px; top: auto; bottom: -2px;
+      border-top: 7px solid var(--line-strong); border-bottom: 0;
+      border-left: 5px solid transparent; border-right: 5px solid transparent;
+    }
+    .flow-arrow::after { left: -3px; top: 0; animation-name: flow-y; }
+  }
+
+  /* A ticket and the agent working on it */
+  .ticket {
+    display: grid; gap: 6px; padding: 12px 14px; background: var(--bg-3);
+    border: 1px solid var(--line-strong); border-radius: 10px; font-size: 14px; min-width: 0;
+  }
+  .ticket-ref { font-family: var(--mono); font-size: 12px; color: var(--green-bright); }
+  .working { display: inline-flex; align-items: center; gap: 5px; font-family: var(--mono); font-size: 11.5px; color: var(--green-bright); }
+  .working i { width: 5px; height: 5px; border-radius: 50%; background: currentColor; animation: blink 1.2s infinite; }
+  .working i:nth-of-type(2) { animation-delay: 0.2s; }
+  .working i:nth-of-type(3) { animation-delay: 0.4s; }
+  @keyframes blink { 0%, 80%, 100% { opacity: 0.25; } 40% { opacity: 1; } }
+  .auto-note { display: flex; gap: 8px; align-items: flex-start; font-size: 13.5px; color: var(--fg-dim); }
+  .auto-note .ico { width: 16px; height: 16px; color: var(--green-bright); margin-top: 2px; }
+
+  /* Demo block + shared framed media */
+  .demo {
+    margin: 60px auto 0; border: 1px solid var(--line);
+    border-radius: 14px; overflow: hidden;
+    background: var(--bg-2);
+    box-shadow: 0 40px 80px -30px rgba(0, 0, 0, 0.7);
+    max-width: 1080px;
+  }
+  .demo-bar, .frame-bar {
+    display: flex; align-items: center; gap: 8px;
+    padding: 11px 16px; background: var(--bg-3);
+    border-bottom: 1px solid var(--line);
+  }
+  .demo-bar .lights, .frame-bar .lights { display: flex; gap: 6px; }
+  .demo-bar .light, .frame-bar .light { width: 12px; height: 12px; border-radius: 50%; }
+  .light.red { background: #ff5f57; }
+  .light.yel { background: #febc2e; }
+  .light.grn { background: #28c840; }
+  .demo-bar .url, .frame-bar .url {
+    margin-left: 16px; font-family: var(--mono); font-size: 12px;
+    color: var(--fg-mute);
+  }
+  .demo-bar .live {
+    margin-left: auto; font-family: var(--mono); font-size: 11px; color: var(--fg-mute);
+  }
+  @media (max-width: 640px) { .demo-bar .live { display: none; } .demo { margin-top: 36px; } }
+  .demo-body { position: relative; aspect-ratio: 16 / 9; background: #0a0c0f; }
+  .demo-body img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: contain; background: #0a0c0f; }
+  .demo-link {
+    text-align: center; margin-top: 16px;
+    color: var(--fg-dim); font-size: 14px;
+  }
+  .demo-link a { color: var(--orange); }
+
+  /* Sections */
+  section { padding: 80px 0; border-top: 1px solid var(--line); }
+  @media (max-width: 640px) { section { padding: 56px 0; } }
+  section h2 {
+    font-size: clamp(30px, 4.4vw, 42px); margin: 0 0 14px;
+    letter-spacing: -0.015em; font-weight: 700;
+  }
+  section h2 .orange { color: var(--orange); }
+  section .section-lede { color: var(--fg-dim); max-width: 62ch; margin: 0 0 44px; font-size: 17px; }
+  .section-eyebrow {
+    font-family: var(--mono); font-size: 12px; color: var(--orange);
+    letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 18px;
+  }
+
+  /* The moment */
+  .moment-text { max-width: 30ch; font-size: clamp(22px, 3vw, 30px); line-height: 1.35; letter-spacing: -0.01em; margin: 0; color: var(--fg-dim); }
+  .moment-text strong { color: var(--fg); font-weight: 600; }
+  .moment-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 52px; align-items: end; }
+  @media (max-width: 860px) { .moment-grid { grid-template-columns: minmax(0, 1fr); gap: 24px; } }
+  .roles { display: grid; gap: 10px; margin-bottom: 22px; max-width: 420px; }
+  .role {
+    display: flex; align-items: center; gap: 12px; padding: 13px 16px; border-radius: 12px;
+    background: var(--bg-2); border: 1px solid var(--line-strong); font-size: 16px;
+  }
+  .role .ico { color: var(--fg-dim); }
+  .role b { font-weight: 600; flex: 1; }
+  .role span {
+    font-family: var(--mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--red); background: rgba(255, 122, 102, 0.12); border: 1px solid rgba(255, 122, 102, 0.4);
+    padding: 3px 10px; border-radius: 999px;
+  }
+  .moment-close { margin: 0; font-size: 17px; color: var(--fg-dim); max-width: 44ch; }
+
+  /* What happens instead: the walk through one bug */
+  .legend { display: flex; gap: 10px; flex-wrap: wrap; margin: -20px 0 32px; }
+  .reach {
+    display: inline-flex; align-items: center; gap: 7px; white-space: nowrap;
+    font-family: var(--mono); font-size: 12px; letter-spacing: 0.04em;
+    padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line-strong);
+  }
+  .reach::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+  .reach--you { color: var(--orange); border-color: rgba(245, 166, 35, 0.4); background: var(--orange-soft); }
+  .reach--no { color: var(--green-bright); border-color: rgba(77, 213, 153, 0.35); background: var(--green-soft); }
+  ol.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+  .step {
+    display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 18px;
+    padding: 22px; background: var(--bg-2);
+    border: 1px solid var(--line); border-radius: 12px;
+  }
+  .step { position: relative; }
+  .step + .step::before {
+    content: ""; position: absolute; left: 43px; top: -15px; width: 2px; height: 15px; background: var(--line-strong);
+  }
+  .step--you { border-color: rgba(245, 166, 35, 0.45); box-shadow: 0 30px 70px -45px rgba(245, 166, 35, 0.55); }
+  .scene { display: grid; gap: 10px; min-width: 0; }
+  .scene-arrow { justify-self: center; width: 2px; height: 18px; background: var(--line-strong); position: relative; }
+  .scene-arrow::after {
+    content: ""; position: absolute; left: -4px; bottom: -2px;
+    border-top: 7px solid var(--line-strong); border-left: 5px solid transparent; border-right: 5px solid transparent;
+  }
+  .score { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 28px; }
+  .score-item { padding: 24px; border-radius: 14px; background: var(--bg-2); border: 1px solid var(--line); }
+  .score-item b { display: block; font-size: clamp(48px, 7vw, 76px); line-height: 1; letter-spacing: -0.03em; color: var(--orange); }
+  .score-item.calm b { color: var(--green-bright); }
+  .score-item span { display: block; margin-top: 10px; font-size: 16px; color: var(--fg); }
+  .score-note { margin: 14px 0 0; font-size: 13px; color: var(--fg-mute); }
+  @media (max-width: 640px) { .score { grid-template-columns: minmax(0, 1fr); } }
+  .step-num {
+    width: 44px; height: 44px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--mono); font-size: 16px; font-weight: 600;
+    color: var(--green-bright); background: var(--green-soft); border: 1px solid rgba(77, 213, 153, 0.35);
+  }
+  .step--you .step-num { color: var(--orange); background: var(--orange-soft); border-color: rgba(245, 166, 35, 0.4); }
+  .step-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
+  .step-top h3 { margin: 0; font-size: 19px; letter-spacing: -0.01em; }
+  .step-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+  .step-cols.single { grid-template-columns: minmax(0, 1fr); }
+  .step p { margin: 0; color: var(--fg-dim); font-size: 15.5px; max-width: 60ch; }
+  .step p + p { margin-top: 10px; }
+  .step .msg { max-width: 100%; }
+  @media (max-width: 860px) { .step-cols { grid-template-columns: minmax(0, 1fr); gap: 14px; } }
+  @media (max-width: 560px) {
+    .step { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 18px; }
+    .step-num { width: 36px; height: 36px; font-size: 14px; }
+  }
+
+  /* The five claims, each with its limit beside it */
+  .claims { display: grid; gap: 14px; }
+  .claim {
+    display: grid; grid-template-columns: 44px minmax(0, 1.15fr) minmax(0, 1fr); gap: 22px;
+    padding: 24px; background: var(--bg-2);
+    border: 1px solid var(--line); border-radius: 12px;
+  }
+  .claim-num { font-family: var(--mono); font-size: 13px; color: var(--orange); display: grid; gap: 8px; align-content: start; justify-items: center; }
+  .claim-ico {
+    width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center;
+    color: var(--orange); background: var(--orange-soft); border: 1px solid rgba(245, 166, 35, 0.4);
+  }
+  .claim-limit .chat.mini { margin-top: 10px; }
+  @media (max-width: 860px) { .claim-num { grid-auto-flow: column; justify-content: start; align-items: center; } }
+  .claim h3 { margin: 0 0 8px; font-size: 19px; letter-spacing: -0.01em; }
+  .claim p { margin: 0; font-size: 15.5px; color: var(--fg-dim); }
+  .claim p + p, .claim p + pre, .claim pre + p { margin-top: 10px; }
+  .claim-limit { border-left: 1px solid var(--line-strong); padding-left: 22px; }
+  .limit-label {
+    font-family: var(--mono); font-size: 12px; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--fg-mute); margin-bottom: 8px; padding-top: 4px;
+  }
+  .claim-limit p { color: var(--fg); }
+  @media (max-width: 860px) {
+    .claim { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 20px; }
+    .claim-limit { border-left: 0; border-top: 1px solid var(--line-strong); padding: 14px 0 0; }
+  }
+
+  /* Tables */
+  .compare-wrap { overflow-x: auto; }
+  table.compare {
+    width: 100%; border-collapse: collapse; font-size: 14.5px;
+    border: 1px solid var(--line); border-radius: 12px;
+    overflow: hidden;
+  }
+  table.compare th, table.compare td {
+    padding: 14px 16px; text-align: left; vertical-align: top;
+    border-bottom: 1px solid var(--line);
+    border-right: 1px solid var(--line);
+  }
+  table.compare th:last-child, table.compare td:last-child { border-right: 0; }
+  table.compare tr:last-child td { border-bottom: 0; }
+  table.compare thead th {
+    background: var(--bg-3); color: var(--fg);
+    font-family: var(--mono); font-size: 13px; font-weight: 600;
+  }
+  table.compare tbody td:first-child {
+    color: var(--fg); font-weight: 500; background: var(--bg-2); white-space: nowrap;
+  }
+  table.compare tbody td { color: var(--fg-dim); }
+  .table-note {
+    margin: 22px 0 0; font-size: 17px; color: var(--fg); max-width: 62ch;
+    padding-left: 16px; border-left: 2px solid var(--green-bright);
+  }
+  @media (max-width: 640px) {
+    table.channels thead { display: none; }
+    table.channels, table.channels tbody, table.channels tr, table.channels td { display: block; width: 100%; }
+    table.channels tr { padding: 14px 16px; border-bottom: 1px solid var(--line); }
+    table.channels tr:last-child { border-bottom: 0; }
+    table.channels td, table.channels tbody td:first-child { border: 0; padding: 0; background: transparent; white-space: normal; }
+    table.channels tbody td:first-child { font-size: 16px; font-weight: 600; margin-bottom: 4px; }
+    table.channels td:empty { display: none; }
+    table.channels td[data-label]::before {
+      content: attr(data-label) ": "; font-family: var(--mono); font-size: 12px; color: var(--fg-mute);
+    }
+  }
+
+  /* Channel cards */
+  .chan-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  @media (max-width: 980px) { .chan-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 520px) { .chan-grid { grid-template-columns: minmax(0, 1fr); } }
+  .chan {
+    --c: var(--orange); padding: 20px; background: var(--bg-2); border: 1px solid var(--line);
+    border-radius: 14px; min-width: 0; transition: transform 150ms, border-color 150ms;
+  }
+  .chan:hover { transform: translateY(-3px); border-color: var(--c); }
+  @media (min-width: 981px) { .chan.wide { grid-column: span 2; } }
+  .chan-ico {
+    width: 46px; height: 46px; border-radius: 13px; display: grid; place-items: center; margin-bottom: 14px;
+    color: var(--c); border: 1px solid var(--line-strong); background: var(--bg-3);
+    background: color-mix(in srgb, var(--c) 14%, transparent); border-color: color-mix(in srgb, var(--c) 42%, transparent);
+  }
+  .chan h3 { margin: 0 0 10px; font-size: 19px; letter-spacing: -0.01em; }
+  .chan-needs { margin: 0; font-size: 14.5px; color: var(--fg); }
+  .chan-needs span { display: block; font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--fg-mute); margin-bottom: 2px; }
+  .chan-note { margin: 10px 0 0; font-size: 13.5px; color: var(--fg-dim); }
+
+  /* What always comes to you */
+  .stops { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  @media (max-width: 860px) { .stops { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 480px) { .stops { grid-template-columns: minmax(0, 1fr); } }
+  .stop {
+    padding: 22px; background: var(--bg-2); border-radius: 12px;
+    border: 1px solid rgba(245, 166, 35, 0.4);
+    font-size: 19px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.3;
+  }
+  .stop .ico { display: block; width: 26px; height: 26px; color: var(--orange); margin-bottom: 14px; }
+  .stop span { display: block; font-family: var(--mono); font-size: 12px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--orange); margin-bottom: 10px; }
+
+  /* Install and setup blocks */
+  .install-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; }
+  @media (max-width: 860px) { .install-grid { grid-template-columns: minmax(0, 1fr); } }
+  .install-block { background: var(--bg-2); border: 1px solid var(--line); border-radius: 12px; padding: 26px; min-width: 0; }
+  @media (max-width: 560px) { .install-block { padding: 18px; } }
+  .install-block h3 { margin: 0 0 14px; font-size: 16px; font-family: var(--mono); color: var(--fg-dim); font-weight: 500; }
+  .install-block pre {
+    margin: 0; padding: 16px; background: var(--code-bg);
+    border: 1px solid var(--line); border-radius: 8px;
+    overflow-x: auto; color: var(--fg);
+    font-size: 13.5px; line-height: 1.55;
+  }
+  .install-block .req { margin: 14px 0 0; color: var(--fg-mute); font-size: 13px; }
+  .install-block .req a { color: var(--orange); }
+  .comment { color: var(--fg-mute); }
+
+  /* Plain fact lists */
+  .why-list { margin: 0; padding: 0; list-style: none; }
+  .why-list li {
+    padding: 16px 0; border-bottom: 1px solid var(--line);
+    color: var(--fg-dim); font-size: 15.5px;
+  }
+  .why-list li:first-child { padding-top: 0; }
+  .why-list li:last-child { border-bottom: 0; }
+  .why-list li strong { color: var(--fg); display: block; margin-bottom: 4px; font-weight: 600; font-size: 14px; font-family: var(--mono); }
+  .why-list.plain li { color: var(--fg); font-size: 17px; }
+
+  /* When you want detail */
+  .detail-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 52px; align-items: start; }
+  @media (max-width: 860px) { .detail-grid { grid-template-columns: minmax(0, 1fr); gap: 28px; } }
+  .detail-media { display: grid; gap: 24px; }
+  .chapter-frame {
+    border: 1px solid var(--line); border-radius: 12px; overflow: hidden;
+    background: var(--bg-2); box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.7);
+  }
+  .frame-bar { padding: 9px 14px; }
+  .frame-bar .light { width: 10px; height: 10px; }
+  .frame-bar .url { margin-left: 12px; font-size: 11px; }
+  .frame-body { position: relative; aspect-ratio: 16 / 10; background: #0a0c0f; }
+  .frame-body img {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: cover; object-position: top left; display: block;
+  }
+  .media-cap {
+    margin-top: 12px; font-family: var(--mono); font-size: 12px;
+    color: var(--fg-mute);
+  }
+
+  /* What's new strip */
+  .whats-new-strip { border-top: 1px solid var(--line); }
+  .wn-inner { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 22px 0; font-size: 14px; color: var(--fg-dim); }
+  .wn-inner .ver {
+    font-family: var(--mono); color: var(--orange); font-size: 12px;
+    border: 1px solid rgba(245, 166, 35, 0.4); background: var(--orange-soft);
+    padding: 3px 10px; border-radius: 999px;
+  }
+  .wn-inner a { color: var(--orange); white-space: nowrap; }
+
+  /* CTA banner */
+  .cta-banner {
+    text-align: center;
+    padding: 64px 28px;
+    background: linear-gradient(180deg, var(--orange-soft), transparent);
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+  .cta-banner h2 { margin: 0 0 12px; font-size: clamp(28px, 4vw, 36px); }
+  .cta-banner p { color: var(--fg-dim); margin: 0 auto 28px; max-width: 56ch; }
+
+  /* Footer */
+  footer { padding: 56px 0 80px; color: var(--fg-mute); font-size: 14px; }
+  footer .foot-row { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+  footer .links { display: flex; gap: 22px; flex-wrap: wrap; }
+  footer a { color: var(--fg-mute); text-decoration: none; }
+  footer a:hover { color: var(--fg); }
+  .star-line { margin-top: 28px; padding-top: 28px; border-top: 1px dashed var(--line); color: var(--fg-mute); font-size: 13px; }
+
+  /* === Scroll-reveal animations === */
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .fade-target { opacity: 0; transform: translateY(24px); }
+  .fade-target.is-visible { animation: fade-up 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+  .boot-target { opacity: 0; transform: translateY(24px); }
+  .boot-target.is-visible { animation: fade-up 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fade-target, .boot-target, .is-visible .chat.play > * {
+      opacity: 1 !important;
+      transform: none !important;
+      animation: none !important;
+    }
+    .flow-arrow::after, .working i { animation: none !important; }
+    .flow-arrow::after { display: none; }
+  }
+  /* Dated product comparison */
+  .feature-timeline-figure { margin: 0; }
+  .feature-timeline-figure img { display: block; width: 100%; height: auto; border-radius: 12px; }
+  .feature-timeline-figure figcaption { color: var(--fg-dim); font-size: 15px; margin-top: 18px; max-width: 75ch; }
+  .feature-timeline-links { display: flex; flex-wrap: wrap; gap: 12px 24px; margin: 20px 0 0; }
+  .feature-timeline-figure a:focus-visible, .feature-timeline-links a:focus-visible { outline: 2px solid var(--orange); outline-offset: 5px; }
+
+  /* Local illustration. No network or saved replies. */
+  #try-oncall .try-layout { display: grid; grid-template-columns: minmax(0, 390px) minmax(0, 1fr); gap: 64px; align-items: center; margin-top: 36px; }
+  #try-oncall .try-phone { border: 2px solid var(--line-strong); border-radius: 32px; padding: 28px 20px; background: var(--bg-2); }
+  #try-oncall .try-phone h3 { margin: 0 0 20px; font-size: 16px; color: var(--fg-dim); }
+  #try-oncall .try-message { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; font-size: 15px; background: var(--bg-4); border-radius: 12px; padding: 16px; margin: 0 0 20px; }
+  #try-oncall label { display: block; font-size: 14px; margin-bottom: 8px; }
+  #try-oncall input { width: 100%; min-height: 48px; padding: 12px; border: 1px solid var(--line-strong); border-radius: 8px; color: var(--fg); background: var(--bg); font: inherit; caret-color: var(--orange); }
+  #try-oncall button { min-height: 44px; padding: 10px 16px; border: 1px solid var(--line-strong); border-radius: 8px; font: inherit; color: var(--fg); background: var(--bg-3); cursor: pointer; }
+  #try-oncall button:hover { border-color: var(--orange); }
+  #try-oncall button:focus-visible, #try-oncall input:focus-visible { outline: 3px solid var(--orange); outline-offset: 3px; }
+  #try-oncall button:disabled, #try-oncall input:disabled { opacity: .6; cursor: default; }
+  #try-oncall .try-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  #try-oncall button[type=submit] { background: var(--orange); color: var(--bg); border-color: var(--orange); font-weight: 600; }
+  #try-oncall .try-ticket { margin: 0; padding: 0; list-style: none; }
+  #try-oncall .try-ticket li { padding: 16px 0; border-bottom: 1px solid var(--line); color: var(--fg-dim); }
+  #try-oncall .try-ticket li[aria-current=step] { color: var(--orange); font-weight: 600; }
+  #try-oncall .try-ticket li[data-done=true] { color: var(--green); }
+  #try-oncall .try-status { min-height: 4.5em; overflow-wrap: anywhere; }
+  #try-oncall .try-note { color: var(--fg-dim); font-size: 14px; }
+  @media (max-width: 700px) { #try-oncall .try-layout { grid-template-columns: minmax(0, 1fr); gap: 28px; } #try-oncall .try-phone { max-width: 390px; width: 100%; margin: auto; } }
+</style>
+<noscript><style>.fade-target, .boot-target { opacity: 1; transform: none; }</style></noscript>
+<!-- getccc-outreach-utm -->
+<script>
+(function () {
+  try {
+    var url = new URL(location.href);
+    var q = url.searchParams;
+    var missing = ["utm_source", "utm_medium", "utm_campaign"].every(function (key) {
+      return !q.has(key);
+    });
+    if (q.has("utm_content") && missing) {
+      q.set("utm_source", "email");
+      q.set("utm_medium", "outreach");
+      q.set("utm_campaign", "gh-leadgen");
+      history.replaceState(null, "", url.pathname + url.search + url.hash);
+    }
+  } catch (e) {}
+})();
+</script>
+<script src="/analytics.js" defer></script>
 </head>
 <body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-mail" viewBox="0 0 24 24"><path d="M3 6.5h18v11H3z"/><path d="m3 7 9 6.5L21 7"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M21 3 10 14"/><path d="M21 3 14 21l-4-7-7-4z"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 1 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></symbol>
+  <symbol id="i-bubble" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></symbol>
+  <symbol id="i-sms" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01"/></symbol>
+  <symbol id="i-round" viewBox="0 0 24 24"><path d="M12 3.5a8.5 8.5 0 0 0-7.3 12.8L3.5 20.5l4.3-1.1A8.5 8.5 0 1 0 12 3.5z"/></symbol>
+  <symbol id="i-term" viewBox="0 0 24 24"><path d="M3 5h18v14H3z"/><path d="m7 10 3 2.5L7 15M12.5 15H16"/></symbol>
+  <symbol id="i-issue" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4 21 19H3z"/><path d="M12 10v4M12 16.5h.01"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 19V5M4 19h16"/><path d="m7 15 4-4 3 3 5-6"/></symbol>
+  <symbol id="i-pulse" viewBox="0 0 24 24"><path d="M3 12h4l2.5-6 4 12 2.5-6H21"/></symbol>
+  <symbol id="i-checks" viewBox="0 0 24 24"><path d="m4 7 2 2 3.5-4M4 16l2 2 3.5-4M13 7h7M13 16h7"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M8 5 4 9l4 4"/><path d="M4 9h10a5.5 5.5 0 0 1 0 11h-3"/></symbol>
+  <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M3 13 6 5h12l3 8v6H3z"/><path d="M3 13h5l1.5 3h5L16 13h5"/></symbol>
+  <symbol id="i-reply" viewBox="0 0 24 24"><path d="M9 6 4 11l5 5"/><path d="M4 11h9a7 7 0 0 1 7 7v1"/></symbol>
+  <symbol id="i-person" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M15 5h6.5v6H18l-2 2v-2"/></symbol>
+  <symbol id="i-money" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M14.5 9.3c-.5-.8-1.4-1.3-2.5-1.3-1.5 0-2.6.8-2.6 2s1 1.7 2.6 2 2.7.8 2.7 2-1.2 2-2.7 2c-1.2 0-2.2-.5-2.7-1.3M12 6.5V8m0 8v1.5"/></symbol>
+  <symbol id="i-horn" viewBox="0 0 24 24"><path d="M4 10v4h3l8 4V6l-8 4z"/><path d="M18 9.5a4 4 0 0 1 0 5"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><path d="M6 11h12v9H6z"/><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3"/></symbol>
+</svg>
+
+<header class="nav">
+  <div class="wrap nav-inner">
+    <div class="brand">
+      <span class="dot"></span>
+      <span>claude command center</span>
+      <span class="version">v7.1</span>
+    </div>
+    <nav class="nav-links">
+      <a href="#how">On-call</a>
+      <a class="captain-link nav-extra" href="/captain/">Captain</a>
+      <a class="nav-extra" href="/watchtower/">WatchTower</a>
+      <a class="nav-extra" href="/receipts/">Receipts</a>
+      <a class="nav-extra" href="/demo/" rel="noopener">Demo</a>
+      <a class="download-link" href="https://github.com/amirfish1/claude-command-center/releases/download/v7.1.0/ccc-v7.1.0.dmg" data-ccc-cta="download" data-ccc-placement="nav">Download</a>
+      <a class="gh" href="https://github.com/amirfish1/claude-command-center" rel="noopener">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero" style="border-top: 0;">
+    <div class="wrap hero-inner">
+      <div class="hero-grid">
+        <div class="hero-copy fade-target">
+          <div class="eyebrow">
+            <span class="badge">v7.1</span>
+            <span>On-call preview</span><span class="sep">&middot;</span><span>Local</span><span class="sep">&middot;</span><span>Source-available</span><span class="sep">&middot;</span><span>FSL-1.1-MIT</span>
+          </div>
+          <h1 class="hero-title">
+            Your agents are<br><span class="orange">on call</span>.<br><span class="dim">You are not.</span>
+          </h1>
+          <p class="lede">
+            Bugs from customers and monitoring, and the tickets you hand off, go into a queue that worker agents pick up and fix. CCC decides the small reversible things, messages you when it needs a real decision, and <span class="tag">takes your answer from the same thread.</span>
+          </p>
+          <div class="chips" aria-label="Channels for alerts and replies">
+            <span class="chip"><svg class="ico" aria-hidden="true"><use href="#i-mail"/></svg>Email</span>
+            <span class="chip"><svg class="ico" aria-hidden="true"><use href="#i-send"/></svg>Telegram</span>
+            <span class="chip"><svg class="ico" aria-hidden="true"><use href="#i-bubble"/></svg>iMessage</span>
+            <span class="chip"><svg class="ico" aria-hidden="true"><use href="#i-sms"/></svg>SMS</span>
+            <span class="chip"><svg class="ico" aria-hidden="true"><use href="#i-round"/></svg>WhatsApp</span>
+            <span class="chip"><svg class="ico" aria-hidden="true"><use href="#i-bell"/></svg>ntfy</span>
+          </div>
+        </div>
+
+        <div class="hero-thread fade-target">
+          <div class="phone-wrap">
+            <div class="phone" role="img" aria-label="A chat thread on a phone. CCC asks for one decision about ticket SHOP-12, you reply keep it, and later CCC reports the fix and you reply yes to tell the customer.">
+              <div class="phone-screen">
+                <div class="phone-top">
+                  <span class="phone-avatar">CCC</span>
+                  <div>
+                    <div class="phone-name">CCC On-call</div>
+                    <div class="phone-sub">agents working</div>
+                  </div>
+                </div>
+                <div class="chat play">
+                  <div class="b in" style="--i:0"><b>SHOP-12 needs a decision (#4)</b>
+Checkout button does nothing on Safari
+
+Keep the old redirect as a fallback for one release, or remove it now?
+Agent recommends: keep it for one release.
+
+Reply with your answer.</div>
+                  <div class="b out" style="--i:2">keep it</div>
+                  <div class="b in" style="--i:3">Sent to the agent on SHOP-12.</div>
+                  <div class="chat-gap" style="--i:4">later</div>
+                  <div class="b in" style="--i:5"><b>Fixed: SHOP-12 (#7)</b>
+Checkout button does nothing on Safari
+The click handler was bound before the button rendered. Bound it after render and added a test.
+
+Reply yes to tell Dana it is fixed, or no to skip.</div>
+                  <div class="b out" style="--i:7">yes</div>
+                  <div class="b in" style="--i:8">Sent to Dana.</div>
+                </div>
+              </div>
+            </div>
+            <p class="phone-cap">An illustration of the thread on your phone. The message text is what CCC sends. Example data.</p>
+          </div>
+        </div>
+
+        <div class="hero-actions fade-target">
+          <div class="cta-row">
+            <a class="btn btn-primary download-cta" id="downloadCta" href="https://github.com/amirfish1/claude-command-center/releases/download/v7.1.0/ccc-v7.1.0.dmg" data-ccc-cta="download" data-ccc-placement="hero">Download for macOS</a>
+            <a class="btn btn-soft" href="#install" data-ccc-cta="install_options" data-ccc-placement="hero">Linux, Windows &amp; Homebrew</a>
+          </div>
+          <p class="download-meta">
+            macOS app v7.1.0 &middot; source and Homebrew v7.1.0 &middot;
+            <a href="#install" data-ccc-cta="install_options" data-ccc-placement="hero">Homebrew, Linux, and Windows</a> &middot;
+            <a href="https://github.com/amirfish1/claude-command-center/blob/main/docs/telemetry.md#landing-page-download-clicks">anonymous click count</a>
+          </p>
+        </div>
+      </div>
+
+      <div class="flow-title fade-target">How a bug moves</div>
+      <div class="flow fade-target">
+        <div class="flow-col">
+          <div class="flow-label">1 &middot; Bugs come in</div>
+          <div class="flow-card">
+            <ul class="src-list">
+              <li><svg class="ico" aria-hidden="true"><use href="#i-mail"/></svg>Customer email, SMS, WhatsApp</li>
+              <li><svg class="ico" aria-hidden="true"><use href="#i-issue"/></svg>GitHub issues</li>
+              <li><svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg>Sentry</li>
+              <li><svg class="ico" aria-hidden="true"><use href="#i-chart"/></svg>PostHog exceptions</li>
+              <li><svg class="ico" aria-hidden="true"><use href="#i-pulse"/></svg>A URL that must stay up</li>
+              <li><svg class="ico" aria-hidden="true"><use href="#i-checks"/></svg>Your test suite</li>
+            </ul>
+          </div>
+        </div>
+        <div class="flow-arrow"></div>
+        <div class="flow-col">
+          <div class="flow-label">2 &middot; Agents fix them</div>
+          <div class="flow-card">
+            <div class="ticket">
+              <span class="ticket-ref">SHOP-12</span>
+              <span>Checkout button does nothing on Safari</span>
+              <span class="working">agent working <i></i><i></i><i></i></span>
+            </div>
+            <div class="auto-note"><svg class="ico" aria-hidden="true"><use href="#i-undo"/></svg><span>With one switch on, small reversible choices are decided and listed with an undo.</span></div>
+          </div>
+        </div>
+        <div class="flow-arrow you"></div>
+        <div class="flow-col">
+          <div class="flow-label you">3 &middot; Real decisions reach you</div>
+          <div class="flow-card flow-card--you">
+            <div class="b in"><b>SHOP-12 needs a decision (#4)</b></div>
+            <div class="b out">keep it</div>
+            <p>One numbered message. Your reply is the agent's answer.</p>
+          </div>
+        </div>
+        <div class="flow-arrow cust"></div>
+        <div class="flow-col">
+          <div class="flow-label cust">4 &middot; Your customer hears back</div>
+          <div class="flow-card">
+            <div class="b cust">The problem you reported is fixed: Checkout button does nothing on Safari. Reply to this message if you still see it.</div>
+            <p>Sent after your yes, on the channel they wrote in on.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="demo boot-target" aria-label="CCC session view">
+        <div class="demo-bar">
+          <div class="lights">
+            <span class="light red"></span>
+            <span class="light yel"></span>
+            <span class="light grn"></span>
+          </div>
+          <span class="url">localhost:8090</span>
+          <span class="live">real capture &middot; synthetic demo sessions</span>
+        </div>
+        <div class="demo-body">
+          <img class="frame-fallback" src="./images/ccc-v5-43-hero.png" alt="CCC v5.43 showing the session fleet and conversation reader, captured with synthetic demo sessions" onerror="this.onerror=null; this.src='./images/demo.png';">
+        </div>
+      </div>
+      <div class="demo-link fade-target">
+        The session view is where you look when you want detail. On-call works with no browser open.
+      </div>
+    </div>
+  </section>
+
+  <section id="moment">
+    <div class="wrap">
+      <div class="section-eyebrow fade-target">The problem</div>
+      <h2 class="fade-target">11pm. The checkout button is <span class="orange">dead</span>.</h2>
+      <div class="moment-grid">
+        <p class="moment-text fade-target">
+          A customer reports it. The fix is ten minutes for an agent, but only if someone starts it, answers its one question and tells the customer. <strong>That someone is you.</strong>
+        </p>
+        <div class="moment-side fade-target">
+          <div class="roles" aria-hidden="true">
+            <div class="role"><svg class="ico" aria-hidden="true"><use href="#i-bubble"/></svg><b>Support desk</b><span>you</span></div>
+            <div class="role"><svg class="ico" aria-hidden="true"><use href="#i-pulse"/></svg><b>On-call engineer</b><span>you</span></div>
+            <div class="role"><svg class="ico" aria-hidden="true"><use href="#i-person"/></svg><b>Product owner</b><span>you</span></div>
+          </div>
+          <p class="moment-close">
+            You ship a product with real users. You are the support desk, the on-call engineer and the product owner at once.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="how">
+    <div class="wrap">
+      <div class="section-eyebrow fade-target">What happens instead</div>
+      <h2 class="fade-target">One bug. Five steps. <span class="orange">See which reach you.</span></h2>
+      <p class="section-lede fade-target">
+        The same bug, with CCC On-call turned on. Every message below is the text CCC sends, with example data.
+      </p>
+      <div class="legend fade-target">
+        <span class="reach reach--no">Does not reach you</span>
+        <span class="reach reach--you">Reaches you</span>
+      </div>
+
+      <ol class="steps">
+        <li class="step fade-target">
+          <div class="step-num">1</div>
+          <div class="step-body">
+            <div class="step-top">
+              <h3>The report arrives.</h3>
+              <span class="reach reach--no">Does not reach you</span>
+            </div>
+            <div class="step-cols">
+              <div>
+                <p>Dana is on your customer list. She emails your support mailbox: the checkout button does nothing on Safari. The report becomes one ticket, SHOP-12, in a WatchTower queue, deduplicated.</p>
+              </div>
+              <div class="scene">
+                <div class="chat mini">
+                  <div class="chat-who cust">Dana, to your support mailbox</div>
+                  <div class="b cust">The checkout button does nothing on Safari.</div>
+                </div>
+                <div class="scene-arrow"></div>
+                <div class="ticket">
+                  <span class="ticket-ref">SHOP-12 &middot; filed once</span>
+                  <span>Checkout button does nothing on Safari</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </li>
+
+        <li class="step fade-target">
+          <div class="step-num">2</div>
+          <div class="step-body">
+            <div class="step-top">
+              <h3>An agent starts.</h3>
+              <span class="reach reach--no">Does not reach you</span>
+            </div>
+            <div class="step-cols">
+              <div>
+                <p>A worker agent picks up the ticket and works on it in the repo you pointed it at. Nobody starts the fix by hand.</p>
+              </div>
+              <div class="scene">
+                <div class="ticket">
+                  <span class="ticket-ref">SHOP-12</span>
+                  <span>Checkout button does nothing on Safari</span>
+                  <span class="working">agent working <i></i><i></i><i></i></span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </li>
+
+        <li class="step step--you fade-target">
+          <div class="step-num">3</div>
+          <div class="step-body">
+            <div class="step-top">
+              <h3>It asks you one real question.</h3>
+              <span class="reach reach--you">Reaches you</span>
+            </div>
+            <div class="step-cols">
+              <div>
+                <p>The agent hits a choice it cannot decide. You get one numbered message on your phone, on the channel you set up. It works with no browser open.</p>
+                <p>With the small-decisions switch on, minor reversible choices never get this far. The agent states its recommendation and how to undo it, and carries on.</p>
+              </div>
+              <div class="chat mini">
+                <div class="chat-who">CCC to you</div>
+                <div class="b in"><b>SHOP-12 needs a decision (#4)</b>
+Checkout button does nothing on Safari
+
+Keep the old redirect as a fallback for one release, or remove it now?
+Agent recommends: keep it for one release.
+
+Reply with your answer.</div>
+              </div>
+            </div>
+          </div>
+        </li>
+
+        <li class="step step--you fade-target">
+          <div class="step-num">4</div>
+          <div class="step-body">
+            <div class="step-top">
+              <h3>You reply in the thread.</h3>
+              <span class="reach reach--you">Your reply</span>
+            </div>
+            <div class="step-cols">
+              <div>
+                <p>Plain words, in the same email, Telegram, iMessage, SMS or WhatsApp thread. The reply becomes the agent's answer and the agent resumes.</p>
+              </div>
+              <div class="chat mini">
+                <div class="chat-who right">You, in the same thread</div>
+                <div class="b out">keep it</div>
+                <div class="b in">Sent to the agent on SHOP-12.</div>
+              </div>
+            </div>
+          </div>
+        </li>
+
+        <li class="step step--you fade-target">
+          <div class="step-num">5</div>
+          <div class="step-body">
+            <div class="step-top">
+              <h3>The customer is told it is fixed.</h3>
+              <span class="reach reach--you">Reaches you: one approval</span>
+            </div>
+            <div class="step-cols">
+              <div>
+                <p>You get one message when the fix lands. Reply yes and CCC tells Dana, on the channel she wrote in on.</p>
+                <p>You can switch the fixed notice off.</p>
+              </div>
+              <div class="scene">
+                <div class="chat mini">
+                  <div class="chat-who">CCC to you</div>
+                  <div class="b in"><b>Fixed: SHOP-12 (#7)</b>
+Checkout button does nothing on Safari
+The click handler was bound before the button rendered. Bound it after render and added a test.
+
+Reply yes to tell Dana it is fixed, or no to skip.</div>
+                  <div class="b out">yes</div>
+                </div>
+                <div class="scene-arrow"></div>
+                <div class="chat mini">
+                  <div class="chat-who cust">CCC to Dana</div>
+                  <div class="b cust">The problem you reported is fixed: Checkout button does nothing on Safari. Reply to this message if you still see it.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </li>
+      </ol>
+
+      <div class="score fade-target">
+        <div class="score-item"><b>2</b><span>messages reached you</span></div>
+        <div class="score-item"><b>3</b><span>words you typed: "keep it" and "yes"</span></div>
+        <div class="score-item calm"><b>0</b><span>browser tabs you had to open</span></div>
+      </div>
+      <p class="score-note fade-target">Counted from the example above. Your bugs will differ.</p>
+    </div>
+  </section>
+
+  <section id="try-oncall" aria-labelledby="try-title">
+    <div class="wrap">
+      <div class="section-eyebrow">Interactive example</div>
+      <h2 id="try-title">Try answering <span class="orange">one message</span>.</h2>
+      <p class="section-lede">An illustration. The message text is what CCC sends. Example data.</p>
+      <p class="try-note">This example runs in your browser. Nothing is sent or saved. The fix and its timing are scripted.</p>
+      <div class="try-layout">
+        <div class="try-phone">
+          <h3>Your phone · On-call</h3>
+          <pre class="try-message" id="try-message">SHOP-12 — Checkout button does nothing on Safari needs a decision (#4)
+
+Keep the old redirect as a fallback for one release, or remove it now?
+Agent recommends: keep it for one release.
+
+Reply with your answer.</pre>
+          <form id="try-form">
+            <label for="try-reply">Your reply</label>
+            <input id="try-reply" name="reply" maxlength="160" required autocomplete="off" placeholder="Keep it for one release" aria-describedby="try-help">
+            <div class="try-actions">
+              <button type="submit">Send reply</button>
+              <button type="button" id="try-suggest">Use “keep it”</button>
+            </div>
+            <p class="try-note" id="try-help">Type an answer, or tap the suggested reply.</p>
+          </form>
+          <noscript><p>This illustration needs JavaScript. In CCC, your reply becomes the agent’s next turn.</p></noscript>
+        </div>
+        <div>
+          <h3>SHOP-12 · Checkout button</h3>
+          <ol class="try-ticket" aria-label="Example ticket progress">
+            <li data-done="true">Reported · The bug reached the queue.</li>
+            <li aria-current="step">Waiting · The agent needs your decision.</li>
+            <li>Working · Your reply becomes its next turn.</li>
+            <li>Fixed · You decide whether to tell the reporter.</li>
+          </ol>
+          <p id="try-status" class="try-status" role="status" aria-live="polite" aria-atomic="true">The example ticket is waiting for your reply.</p>
+          <div id="try-notice" hidden>
+            <p>Send the example fixed notice to the reporter?</p>
+            <div class="try-actions"><button type="button" id="try-yes">Yes, tell them</button><button type="button" id="try-no">No, skip it</button></div>
+          </div>
+          <div class="try-actions"><button type="button" id="try-reset">Start again</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="claims">
+    <span id="families"></span>
+    <div class="wrap">
+      <div class="section-eyebrow fade-target">What it does, and where it stops</div>
+      <h2 class="fade-target">Five claims. Each with its <span class="orange">limit</span>.</h2>
+      <p class="section-lede fade-target">
+        CCC puts coding agents on call for your product. It is a preview. It is off until you turn it on.
+      </p>
+
+      <div class="claims">
+        <div class="claim fade-target">
+          <div class="claim-num"><span class="claim-ico"><svg class="ico lg" aria-hidden="true"><use href="#i-inbox"/></svg></span>01</div>
+          <div class="claim-main">
+            <h3>Bugs come in by themselves.</h3>
+            <p>Reports arrive from GitHub issues, a support mailbox, Sentry, PostHog exceptions, a URL uptime check, any command you already run (a test suite, a health script) and <code>ccc oncall report</code>. Each becomes one ticket in a WatchTower queue, deduplicated, and a worker agent picks it up.</p>
+          </div>
+          <div class="claim-limit">
+            <div class="limit-label">The limit</div>
+            <p>Mail from someone not on your customer list waits for your go-ahead before an agent works on it. If Dana were not on your list, you would get this first:</p>
+            <div class="chat mini"><div class="b in"><b>New report from dana@example.com (#5)</b>
+Checkout button does nothing on Safari
+
+Reply go to have an agent work on it, or no to drop it.</div></div>
+          </div>
+        </div>
+
+        <div class="claim fade-target">
+          <div class="claim-num"><span class="claim-ico"><svg class="ico lg" aria-hidden="true"><use href="#i-bell"/></svg></span>02</div>
+          <div class="claim-main">
+            <h3>You hear when an agent stops or needs you.</h3>
+            <p>One numbered message when an agent asks a question it cannot decide, an agent session dies mid-task, a queue stops moving, or a bug is fixed. The fixed notice is optional. It works with no browser open.</p>
+          </div>
+          <div class="claim-limit">
+            <div class="limit-label">The limit</div>
+            <p>CCC must be running on a machine that stays on: your Mac, a Linux box or a small VM. Nothing is hosted for you.</p>
+          </div>
+        </div>
+
+        <div class="claim fade-target">
+          <div class="claim-num"><span class="claim-ico"><svg class="ico lg" aria-hidden="true"><use href="#i-undo"/></svg></span>03</div>
+          <div class="claim-main">
+            <h3>Small reversible decisions do not reach you.</h3>
+            <p>One switch. An agent that hits a minor, reversible choice states its recommendation and how to undo it, and carries on. Every such decision is listed with its undo.</p>
+          </div>
+          <div class="claim-limit">
+            <div class="limit-label">The limit</div>
+            <p>Money, messages to customers, public posts and anything that cannot be undone always come to you.</p>
+          </div>
+        </div>
+
+        <div class="claim fade-target">
+          <div class="claim-num"><span class="claim-ico"><svg class="ico lg" aria-hidden="true"><use href="#i-reply"/></svg></span>04</div>
+          <div class="claim-main">
+            <h3>Answer from the message.</h3>
+            <p>Reply to the email, Telegram message, iMessage, SMS or WhatsApp message in plain words. The reply becomes the agent's answer and the agent resumes. The same thread also takes <code>status</code>, <code>pause</code> and <code>resume</code>.</p>
+          </div>
+          <div class="claim-limit">
+            <div class="limit-label">The limit</div>
+            <p>WhatsApp and SMS need your own Twilio number. iMessage needs a Mac. WhatsApp only delivers free text within 24 hours of your last message to the number.</p>
+          </div>
+        </div>
+
+        <div class="claim fade-target">
+          <div class="claim-num"><span class="claim-ico"><svg class="ico lg" aria-hidden="true"><use href="#i-person"/></svg></span>05</div>
+          <div class="claim-main">
+            <h3>Agents can ask your customer.</h3>
+            <p>An agent, or you, asks the person who reported the bug a question, or tells them it is fixed, on the channel they wrote in on. Their reply goes back onto the ticket and the agent resumes.</p>
+          </div>
+          <div class="claim-limit">
+            <div class="limit-label">The limit</div>
+            <p>Agents never message a customer without your approval unless you turn that off. You see the wording first:</p>
+            <div class="chat mini"><div class="b in"><b>An agent wants to ask Dana (dana@example.com) about SHOP-12 (#6):</b>
+
+Which Safari version are you on, and does it happen in a private window?
+
+Reply yes to send, no to drop, or reply with your own wording.</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="channels">
+    <div class="wrap">
+      <div class="section-eyebrow fade-target">Channels</div>
+      <h2 class="fade-target">The alert arrives where you <span class="orange">already are</span>.</h2>
+      <p class="section-lede fade-target">
+        Pick one channel or several. Replying there answers the agent.
+      </p>
+
+      <div class="chan-grid fade-target">
+        <div class="chan" style="--c: #8fb3ff;">
+          <div class="chan-ico"><svg class="ico lg" aria-hidden="true"><use href="#i-mail"/></svg></div>
+          <h3>Email</h3>
+          <p class="chan-needs"><span>Needs</span>An address and an app password</p>
+          <p class="chan-note">Mail servers are detected from the address for Gmail, Outlook, iCloud, Yahoo, Fastmail, Zoho, AOL, GMX. Replies are matched by a private token in the thread.</p>
+        </div>
+        <div class="chan" style="--c: #5cc8ff;">
+          <div class="chan-ico"><svg class="ico lg" aria-hidden="true"><use href="#i-send"/></svg></div>
+          <h3>Telegram</h3>
+          <p class="chan-needs"><span>Needs</span>A bot token</p>
+          <p class="chan-note">CCC finds your chat after you message the bot once.</p>
+        </div>
+        <div class="chan" style="--c: #f5a623;">
+          <div class="chan-ico"><svg class="ico lg" aria-hidden="true"><use href="#i-bell"/></svg></div>
+          <h3>ntfy</h3>
+          <p class="chan-needs"><span>Needs</span>Nothing</p>
+          <p class="chan-note">Phone push with answer buttons.</p>
+        </div>
+        <div class="chan" style="--c: #4dd599;">
+          <div class="chan-ico"><svg class="ico lg" aria-hidden="true"><use href="#i-bubble"/></svg></div>
+          <h3>iMessage</h3>
+          <p class="chan-needs"><span>Needs</span>CCC running on a Mac signed in to Messages</p>
+        </div>
+        <div class="chan" style="--c: #bd9bff;">
+          <div class="chan-ico"><svg class="ico lg" aria-hidden="true"><use href="#i-sms"/></svg></div>
+          <h3>SMS</h3>
+          <p class="chan-needs"><span>Needs</span>Your own Twilio number</p>
+        </div>
+        <div class="chan" style="--c: #6ee7b7;">
+          <div class="chan-ico"><svg class="ico lg" aria-hidden="true"><use href="#i-round"/></svg></div>
+          <h3>WhatsApp</h3>
+          <p class="chan-needs"><span>Needs</span>Your own Twilio WhatsApp sender</p>
+          <p class="chan-note">WhatsApp only delivers free text within 24 hours of your last message to the number.</p>
+        </div>
+        <div class="chan wide" style="--c: #ff7a66;">
+          <div class="chan-ico"><svg class="ico lg" aria-hidden="true"><use href="#i-term"/></svg></div>
+          <h3>Your own command</h3>
+          <p class="chan-needs"><span>Needs</span>Any script</p>
+          <p class="chan-note">For Slack, Discord or anything else you can script.</p>
+        </div>
+      </div>
+      <p class="table-note fade-target">No channel needs a public URL or a webhook. CCC polls from the machine it runs on.</p>
+    </div>
+  </section>
+
+  <section id="always-yours">
+    <div class="wrap">
+      <div class="section-eyebrow fade-target">The hard stops</div>
+      <h2 class="fade-target">What <span class="orange">always</span> comes to you.</h2>
+      <p class="section-lede fade-target">
+        Agents do not decide these. The switch for small decisions does not cover them.
+      </p>
+
+      <div class="stops fade-target">
+        <div class="stop"><svg class="ico" aria-hidden="true"><use href="#i-money"/></svg><span>Always you</span>Money</div>
+        <div class="stop"><svg class="ico" aria-hidden="true"><use href="#i-bubble"/></svg><span>Always you</span>Messages to customers</div>
+        <div class="stop"><svg class="ico" aria-hidden="true"><use href="#i-horn"/></svg><span>Always you</span>Public posts</div>
+        <div class="stop"><svg class="ico" aria-hidden="true"><use href="#i-lock"/></svg><span>Always you</span>Anything that cannot be undone</div>
+      </div>
+
+      <ul class="why-list plain fade-target" style="margin-top: 32px; max-width: 76ch;">
+        <li>Agents never message a customer without your approval unless you turn that off.</li>
+        <li>Mail from someone not on your customer list waits for your go-ahead before an agent works on it.</li>
+        <li>Agents fix bugs in the repo you point them at. They open the change the way your queue is set up to: a commit or a pull request. You decide what deploys.</li>
+        <li>Every small decision an agent made without you is listed with its undo.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="setup">
+    <div class="wrap">
+      <div class="section-eyebrow fade-target">Setup</div>
+      <h2 class="fade-target">Three commands. <span class="orange">Off</span> until you run them.</h2>
+      <p class="section-lede fade-target">
+        CCC On-call is a preview. It is off until you turn it on. CCC must be running on a machine that stays on: your Mac, a Linux box or a small VM. Nothing is hosted for you.
+      </p>
+
+      <div class="install-grid">
+        <div class="install-block fade-target">
+          <h3># turn it on</h3>
+<pre><span class="comment"># 1. turns the preview on, sends a test message</span>
+ccc oncall setup
+
+<span class="comment"># 2. where bugs come from</span>
+ccc oncall source add github
+
+<span class="comment"># 3. what is on, what is waiting for you</span>
+ccc oncall status</pre>
+          <p class="req">No CCC yet? <a href="#install">Install it first</a>.</p>
+        </div>
+
+        <div class="install-block fade-target">
+          <h3># or in Settings</h3>
+          <ul class="why-list">
+            <li><strong>Settings &gt; Advanced &gt; Preview features</strong>Turns the preview on.</li>
+            <li><strong>Settings &gt; On-call</strong>Does the setup: the same questions as <code>ccc oncall setup</code>.</li>
+            <li><strong>What you need first</strong>WhatsApp and SMS need your own Twilio number. iMessage needs a Mac. Email needs an address and an app password.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="install-block fade-target" style="margin-top: 24px;">
+        <h3># day to day</h3>
+<pre><span class="comment"># what is on, what is waiting for you</span>
+ccc oncall status
+ccc oncall on | off
+
+ccc oncall channel add email|telegram|ntfy|imessage|sms|whatsapp|command
+ccc oncall source add github|sentry|posthog|http|command
+
+<span class="comment"># someone whose reports go straight to an agent</span>
+ccc oncall customer add ADDRESS
+
+ccc oncall report "Checkout button does nothing on Safari"
+
+<span class="comment"># ask the reporter, or tell them it is fixed</span>
+ccc oncall ask REF "Which browser are you on?"
+ccc oncall tell REF "This is fixed. Reload the page."</pre>
+      </div>
+    </div>
+  </section>
+
+  <section id="detail">
+    <div class="wrap">
+      <div class="section-eyebrow fade-target">When you want detail</div>
+      <h2 class="fade-target">Open the <span class="orange">session view</span>.</h2>
+      <p class="section-lede fade-target">
+        Every agent, what it is doing, its transcript. You do not need it open for On-call to work. It is there when you want to look.
+      </p>
+
+      <div class="detail-grid">
+        <ul class="why-list fade-target">
+          <li><strong>Works with the agents you already run</strong>CCC works across nine engines. Claude Code is first-class; Codex, Cursor, Antigravity, Kilo Code, Kimi Code, OpenCode, Grok, and Devin spawn and ingest with documented gaps.</li>
+          <li id="compare"><strong>Attaches to sessions you already have</strong>CCC reads each engine's on-disk state as truth, so a session you started by hand in a terminal appears too. It does not own your sessions. Close the browser tab and they keep running.</li>
+          <li><strong>Answer and steer in place</strong>A session that ends on a real question is flagged. Type into any session from the browser. Dormant ones resume to receive it.</li>
+          <li><strong>Queues and workers</strong>WatchTower is installed by default as CCC's queue engine. Tickets go through claim, fix, verify and close, and you can see which worker holds which ticket.</li>
+          <li><strong>Past the usage limit</strong>A Claude session that hits its usage limit can keep going on a free model, then switch back when the limit resets. You choose when in Settings.</li>
+          <li><strong>Runs on your machine</strong>Source-available under FSL-1.1-MIT. A stdlib-only Python server and a no-build browser UI. On-call sends the messages you configure, on the channels you set up. Anonymous <a href="https://github.com/amirfish1/claude-command-center/blob/main/docs/telemetry.md">telemetry</a> is a public contract with no transcripts.</li>
+        </ul>
+
+        <div class="detail-media fade-target">
+          <div>
+            <div class="chapter-frame">
+              <div class="frame-bar">
+                <div class="lights"><span class="light red"></span><span class="light yel"></span><span class="light grn"></span></div>
+                <span class="url">localhost:8090 &middot; a session asking a question</span>
+              </div>
+              <div class="frame-body">
+                <img src="./images/ccc-v5-41-question.png" alt="The CCC session view with a session list on the left and, on the right, a Claude session asking how cancelled-stay refunds should work, with two options to pick from" loading="lazy" onerror="this.onerror=null; this.src='./images/demo.png';">
+              </div>
+            </div>
+            <div class="media-cap">Real capture, synthetic demo sessions. The same question On-call sends to your phone.</div>
+          </div>
+          <div>
+            <div class="chapter-frame">
+              <div class="frame-bar">
+                <div class="lights"><span class="light red"></span><span class="light yel"></span><span class="light grn"></span></div>
+                <span class="url">localhost:8090 &middot; queue workers</span>
+              </div>
+              <div class="frame-body">
+                <img src="./images/ccc-v5-33-workers.png" alt="The CCC workers view listing queue tickets being worked now, recently worked tickets, and the worker agent bound to each queue" loading="lazy" onerror="this.onerror=null; this.src='./images/demo.png';">
+              </div>
+            </div>
+            <div class="media-cap">Real capture, synthetic demo data. Worker agents and the tickets they hold.</div>
+          </div>
+        </div>
+      </div>
+
+      <p class="demo-link fade-target" style="margin-top: 40px;">
+        Nothing to install. All data in the demo is fake. <a href="/demo">Tour the read-only demo of the session view &rarr;</a>
+      </p>
+    </div>
+  </section>
+
+  <section id="feature-timeline" aria-labelledby="feature-timeline-heading">
+    <div class="wrap">
+      <h2 id="feature-timeline-heading">Features that arrived <span class="orange">earlier</span>.</h2>
+      <p class="section-lede">Ten selected features were released in CCC before comparable implementations merged in Orca or Paperclip, with leads from 4 days to 21 weeks.</p>
+      <figure class="feature-timeline-figure">
+        <a href="./images/ccc-feature-timeline-2026-11-12.png" aria-label="Open the full-size CCC feature timeline">
+          <img src="./images/ccc-feature-timeline-2026-11-12.png" width="1800" height="2050" loading="lazy" alt="CCC and Others timelines with ten numbered arrows in CCC release order, followed by four researched workflows with arrows ending in crosses. Dates, feature names and sources are available in the linked text version.">
+        </a>
+        <figcaption>CCC public releases are compared with each named competitor’s code-merge dates, not its later packaged releases. The research panel’s × means no equivalent was established in the reviewed sources; it does not prove a competitor lacks the feature. Research snapshot: 12 November 2026.</figcaption>
+      </figure>
+      <p class="feature-timeline-links"><a href="./feature-timeline.html">Read the dates and sources</a><a href="./images/ccc-feature-timeline-2026-11-12.png">Full-size PNG</a><a href="./images/ccc-feature-timeline-2026-11-12.pdf">Download PDF</a></p>
+    </div>
+  </section>
+
+  <section id="install">
+    <div class="wrap">
+      <div class="section-eyebrow fade-target">Get it</div>
+      <h2 class="fade-target">Start free.</h2>
+      <p class="section-lede fade-target">
+        macOS, Linux, or Windows with Python 3.9+. Already use Claude Code or Codex? Your sessions are in the session view when it opens. On-call is a preview and stays off until you turn it on.
+      </p>
+
+      <div class="install-grid">
+        <div class="install-block fade-target">
+          <h3># one-line install</h3>
+<pre><span class="comment"># macOS / Linux: downloads, installs, opens CCC in your browser</span>
+curl -fsSL https://raw.githubusercontent.com/amirfish1/claude-command-center/main/scripts/install.sh | CCC_FROM=landing bash
+
+<span class="comment"># Windows PowerShell</span>
+irm https://raw.githubusercontent.com/amirfish1/claude-command-center/main/scripts/install.ps1 | iex
+
+<span class="comment"># macOS / Linux: launch later</span>
+ccc start                           <span class="comment"># then open http://localhost:8090</span>
+
+<span class="comment"># Windows PowerShell: launch later</span>
+.\run.ps1</pre>
+          <p class="req">Asks before adding its hooks to <code>~/.claude/settings.json</code> so every Claude Code session writes the sidecar state CCC reads. Idempotent.</p>
+        </div>
+
+        <div class="install-block fade-target">
+          <h3># Homebrew or Mac app</h3>
+<pre><span class="comment"># drag-and-drop install (recommended if you avoid the terminal)</span>
+<a href="https://github.com/amirfish1/claude-command-center/releases/download/v7.1.0/ccc-v7.1.0.dmg" data-ccc-cta="download" data-ccc-placement="install" style="color: var(--orange); text-decoration: underline; text-underline-offset: 3px;">Download CCC.dmg &darr;</a>
+
+<span class="comment"># or via Homebrew</span>
+brew install amirfish1/tap/ccc</pre>
+          <p class="req">DMG is notarized and signed by Apple. Drag, drop, double-click. Homebrew installs the <code>ccc</code> command and can run CCC as a background service.</p>
+        </div>
+      </div>
+
+      <div class="install-block fade-target" style="margin-top: 24px;">
+        <h3># the ccc CLI: your whole fleet from the terminal</h3>
+<pre><span class="comment"># installed with CCC; talks to the running server</span>
+ccc sessions                        <span class="comment"># live census: state, age, engine, repo</span>
+ccc models                          <span class="comment"># every engine's models, efforts, cost</span>
+ccc spawn "fix the flaky test" --engine claude --model opus-5-5
+ccc send queue-drain "also update the changelog"
+ccc ask queue-drain "what's your status?"   <span class="comment"># blocks for the reply</span></pre>
+        <p class="req">Address sessions by id or by name fragment. <code>send</code> is fire-and-forget (with <code>--steer</code> to interrupt a turn), <code>ask</code> waits for the reply. No browser, no hand-rolled <code>curl</code>.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="whats-new-strip" id="whats-new" style="padding: 0;">
+    <div class="wrap">
+      <div class="wn-inner fade-target">
+        <span class="ver">v7.1.0</span>
+        <span>2026-11-12 &middot; Live local CI on desktop and phone, recent results you can dismiss, one-button runner setup, and expanded On-call previews.</span>
+        <a href="https://github.com/amirfish1/claude-command-center/blob/main/CHANGELOG.md">Full changelog &rarr;</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<section class="cta-banner">
+  <div class="wrap-narrow">
+    <h2 class="fade-target">Put your agents on call.</h2>
+    <p class="fade-target">Bugs go to agents. Real decisions come to you, as a message you can answer. A preview, off until you turn it on, running on a machine you keep on.</p>
+    <div class="cta-row fade-target">
+      <a class="btn btn-primary" href="#install">Install <span class="arrow">&rarr;</span></a>
+      <a class="btn btn-soft" href="https://github.com/amirfish1/claude-command-center" rel="noopener">&#9733; Star on GitHub</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-row">
+      <div>
+        Claude Command Center. FSL-1.1-MIT &copy; 2026 Amir Fish. Not affiliated with Anthropic.<br>
+        Built on top of <a href="https://docs.claude.com/en/docs/claude-code">Claude Code</a>, <a href="https://github.com/openai/codex">Codex</a>, Cursor, <a href="https://antigravity.google">Antigravity</a>, Kilo Code, Kimi Code, OpenCode, Grok, and Devin.
+      </div>
+      <div class="links">
+        <a href="/captain/">Captain</a>
+        <a href="/watchtower/">WatchTower</a>
+        <a href="/receipts/">Receipts</a>
+        <a href="https://github.com/amirfish1/claude-command-center">GitHub</a>
+        <a href="https://github.com/amirfish1/claude-command-center/blob/main/CHANGELOG.md">Changelog</a>
+        <a href="https://github.com/amirfish1/claude-command-center/issues">Issues</a>
+        <a href="https://github.com/amirfish1/claude-command-center/blob/main/docs/telemetry.md">Telemetry</a>
+        <a href="https://github.com/amirfish1/claude-command-center/blob/main/SECURITY.md">Security</a>
+        <a href="/demo">Demo</a>
+        <a href="https://amirfish.ai/ccc-resources">Resources</a>
+      </div>
+    </div>
+    <div class="star-line">
+      If you install it, drop a star or open an issue. One-person project. Outside feedback is the only way to know how widely it lands. <a href="https://github.com/amirfish1">@amirfish1</a>.
+    </div>
+  </div>
+</footer>
+
 <script>
-// Preserve explicit campaign attribution. Only untagged outreach links get
-// email defaults; content-only variants still belong to the outreach campaign.
-var destination = new URL("https://ccc.amirfish.ai/");
-destination.search = location.search;
-destination.hash = location.hash;
-var campaign = destination.searchParams;
-if (!["utm_source", "utm_medium", "utm_campaign"].some(function (key) {
-  return campaign.has(key);
-})) {
-  campaign.set("utm_source", "email");
-  campaign.set("utm_medium", "outreach");
-  campaign.set("utm_campaign", "gh-leadgen");
-}
-location.replace(destination.href);
+  const DOWNLOAD_EVENT_URL = "https://telemetry.claude-command-center.workers.dev/v1/download";
+  document.querySelectorAll("[data-ccc-cta]").forEach((link) => {
+    link.addEventListener("click", () => {
+      if (window.cccTrackCta) {
+        window.cccTrackCta(link.dataset.cccCta, link.dataset.cccPlacement);
+      }
+    });
+  });
+  const downloadCta = document.getElementById("downloadCta");
+  if (downloadCta) {
+    downloadCta.addEventListener("click", () => {
+      try {
+        if (navigator.sendBeacon && navigator.sendBeacon(DOWNLOAD_EVENT_URL)) return;
+      } catch (_) {
+        // Direct GitHub navigation remains authoritative.
+      }
+      fetch(DOWNLOAD_EVENT_URL, {
+        method: "POST",
+        mode: "no-cors",
+        keepalive: true,
+        referrerPolicy: "no-referrer",
+      }).catch(() => {});
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // Scroll-reveal: add .is-visible when an element enters the viewport.
+    const targets = document.querySelectorAll('.fade-target, .boot-target');
+
+    if (reduceMotion || !('IntersectionObserver' in window)) {
+      targets.forEach(el => el.classList.add('is-visible'));
+      return;
+    }
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' });
+
+    targets.forEach(el => observer.observe(el));
+  });
 </script>
-<p>Redirecting to <a href="https://ccc.amirfish.ai/">CCC</a>&hellip;</p>
+
+<script>
+(() => {
+  const root = document.getElementById('try-oncall');
+  if (!root) return;
+  const form = root.querySelector('form');
+  const input = root.querySelector('input');
+  const status = root.querySelector('#try-status');
+  const notice = root.querySelector('#try-notice');
+  const steps = [...root.querySelectorAll('.try-ticket li')];
+  let timer;
+  let stage = 'waiting';
+  function move(index) {
+    steps.forEach((step, i) => {
+      step.removeAttribute('aria-current');
+      step.dataset.done = String(i < index);
+      if (i === index) step.setAttribute('aria-current', 'step');
+    });
+  }
+  function reset() {
+    clearTimeout(timer);
+    stage = 'waiting';
+    form.reset();
+    form.querySelectorAll('button,input').forEach(el => { el.disabled = false; });
+    notice.hidden = true;
+    move(1);
+    status.textContent = 'The example ticket is waiting for your reply.';
+  }
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    if (stage !== 'waiting') return;
+    const reply = input.value.trim();
+    if (!reply) { input.setCustomValidity('Write a reply first.'); input.reportValidity(); return; }
+    stage = 'working';
+    form.querySelectorAll('button,input').forEach(el => { el.disabled = true; });
+    move(2);
+    status.textContent = 'Agent’s next turn: “' + reply + '” The example agent continues with your answer.';
+    root.querySelector('#try-reset').focus({preventScroll:true});
+    timer = setTimeout(() => {
+      stage = 'fixed';
+      move(3);
+      status.textContent = 'The example fix passed its test. The ticket is closed. The reporter has not been told yet.';
+      notice.hidden = false;
+    }, window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 2400);
+  });
+  input.addEventListener('input', () => input.setCustomValidity(''));
+  root.querySelector('#try-suggest').addEventListener('click', () => {
+    input.value = 'keep it'; input.setCustomValidity(''); form.requestSubmit();
+  });
+  root.querySelector('#try-reset').addEventListener('click', () => {
+    reset(); input.setCustomValidity(''); input.focus({preventScroll:true});
+  });
+  for (const choice of ['yes', 'no']) {
+    root.querySelector('#try-' + choice).addEventListener('click', () => {
+      if (stage !== 'fixed') return;
+      stage = 'done';
+      notice.hidden = true;
+      status.textContent = choice === 'yes'
+        ? 'Example notice: The problem you reported is fixed: Checkout button does nothing on Safari. Reply to this message if you still see it.'
+        : 'Notice skipped. The example ticket stays fixed. The reporter receives nothing.';
+      root.querySelector('#try-reset').focus({preventScroll:true});
+    });
+  }
+})();
+</script>
 </body>
 </html>

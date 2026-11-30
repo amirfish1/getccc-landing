@@ -1,13 +1,20 @@
-# getccc-landing
+# getccc.dev
 
-Serves https://getccc.dev/ — a redirect to https://ccc.amirfish.ai/ that
-preserves the incoming query string and fragment. Explicit campaign tags are
-kept unchanged; only links without source, medium or campaign tags receive
-email-outreach attribution (including content-only email variants).
-`getccc.dev` is the cold-outreach sender domain (amir@getccc.dev), so
-links in those emails share the sender's domain instead of a UTM-laden
-amirfish.ai URL.
+https://getccc.dev serves the CCC site under its own name. It is a copy of
+the `docs/` site from [claude-command-center](https://github.com/amirfish1/claude-command-center),
+with `ccc.amirfish.ai` rewritten to `getccc.dev`.
 
-GitHub Pages (this repo, main, root) + CNAME file. DNS lives at Spaceship:
-apex A records -> 185.199.108.153, .109.153, .110.153, .111.153;
-`www` CNAME -> amirfish1.github.io.
+https://ccc.amirfish.ai stays where it is. Shipped Mac apps check
+`https://ccc.amirfish.ai/appcast.xml` for updates, and GitHub Pages can attach
+only one custom domain to a repository.
+
+`.github/workflows/sync-site.yml` refreshes this copy every day. Run it sooner
+with `gh workflow run sync-site.yml --repo amirfish1/getccc-landing`.
+
+Email links that arrive with only `utm_content` still get
+`utm_source=email`, `utm_medium=outreach`, and `utm_campaign=gh-leadgen`,
+without leaving getccc.dev. A visit with no campaign tags is left unchanged.
+
+DNS stays at Spaceship. Do not change the MX records: `amir@getccc.dev` is Zoho.
+The apex A records point at GitHub Pages (`185.199.108.153`, `185.199.109.153`,
+`185.199.110.153`, `185.199.111.153`) and `www` is a CNAME to `amirfish1.github.io`.
