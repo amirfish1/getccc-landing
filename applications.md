@@ -1,14 +1,23 @@
-# Applications rail
+# Applications
 
-The column on the left edge of every CCC page is the Applications rail. It
-replaced the old Queues/Sessions toggle: each surface is an app, and your own
-apps sit next to the built-in ones.
+Open **Launchpad** in the left sidebar to switch between built-in and custom
+apps. Opening an app keeps the expanded desktop sidebar available. With
+the sidebar collapsed, the account menu also lists your apps.
 
 Built-ins are Sessions (`/`) and Queues (`/q2.html`). Everything else is yours.
 
+## Preview the conversation-first layout
+
+Open `/?workspace_preview=<app-id>` in a dashboard window for an app that uses
+the app kit. Open that app in Launchpad, or select its attached session in the
+sidebar. Both entries use the same page and conversation. The resizable
+conversation pane sits on the left. At workspace widths of 900px or less,
+Launchpad opens the App tab and the session row opens Conversation. Open the
+ordinary dashboard URL in a new window to use the standard layout.
+
 ## Adding an app
 
-The quickest way is the **+** just below the last app in the rail. It opens the
+Choose **Add an app** in the account menu. It opens the
 Applications panel over whatever you were looking at — name it, pick an icon,
 say whether it is a web page, something running on a port, or an empty app to
 build into. Drag rows to reorder, toggle to hide, `×` to remove.
@@ -114,7 +123,7 @@ The kit adds two things:
   "Start the agent". Ask it to change the page or add a routine. To use a
   session you already have instead, press "Use a session" and pick it from
   your last 7 days, or paste its id. CCC does not send it a message.
-  (`POST /api/apps/agent` with `{"app": ..., "session_id": ...}` does the same.)
+  (`POST /api/apps/agent/attach` with `{"app": ..., "session_id": ...}` does the same.)
 - **Routines.** One card per routine with its schedule, its last result, an
   on/off switch and "Run now", plus a box that asks the agent to build a new
   one. Click a card to see its last 10 runs and edit its name, icon and
@@ -412,9 +421,9 @@ CCC:
 
 ### Focus: one app on screen
 
-`ccc app focus <id>` locks the rail to one app: the rail shows that app and a
+`ccc app focus <id>` limits the app list to one app: the menu shows that app and a
 "More" button, and opening CCC lands on the app instead of Sessions. "More"
-asks once, then shows everything; a "Just <app>" button in the rail goes back.
+asks once, then shows everything; a "Just <app>" button in the app menu goes back.
 `ccc app unlock` does the same from a terminal (`--forget` also removes the
 button).
 
@@ -471,8 +480,7 @@ Disk replays and delta responses skip this memory-body lookup.
 
 ## Notes
 
-- The rail hides below 700px wide — phones and the installed PWA get the full
-  width instead.
+- On phones, apps are accessible from the bottom navigation.
 - `GET /api/apps` returns the resolved, ordered list if you want to inspect it.
 - The rail renders its built-ins before that call returns and keeps them if it
   fails, so navigation survives a backend hiccup.
