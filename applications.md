@@ -5,6 +5,13 @@ built-in and custom apps from the left sidebar or the **Apps** shortcut on
 phones. Opening an app keeps the expanded desktop sidebar available. With
 the sidebar collapsed, the account menu also lists your apps.
 
+Launchpad's **Sort by** menu starts in **Saved order**, the same order as the
+Applications settings list. **Newest first** uses the app's recorded date or,
+for older apps, the creation time of the local app folder. Entries
+without a date appear last, in saved order. **Most opened** counts launches
+from Launchpad in this browser. The sort choice stays with this browser and
+leaves the Applications settings order available as **Saved order**.
+
 Built-ins are Sessions (`/`) and Queues (`/q2.html`). Everything else is yours.
 
 ## Preview the conversation-first layout
@@ -61,6 +68,7 @@ reinstall, a `git pull`, or a `git clean` never touches them.
 | `label` | yes | Shown under the icon. Trimmed to 24 characters. |
 | `icon` | no | An emoji or a short string. Defaults to a blue circle. |
 | `url` | no | Defaults to `/view/<folder>`. Set it to point the rail somewhere else. |
+| `added_at` | no | Unix timestamp in seconds for Launchpad's Newest first sort. Also supported on entries in `custom-links.json`. |
 
 The folder name is the app id and must match `[a-z0-9_-]{1,40}`.
 
@@ -114,8 +122,15 @@ A page with no `<main>` or `data-ccc-content` (for example, one full-size
 `<iframe>` onto a local server) still gets the agent pane: the kit moves the
 body's own elements into a wrapper. Such a page shows routine cards only where
 it marks `data-ccc-routines`. If the app's code lives in another folder, say
-so in a `CLAUDE.md` in the app folder; the agent reads it. To turn the agent
-pane off for one app, put `"agent": false` in its `app.json`.
+so in a `CLAUDE.md` in the app folder; the agent reads it.
+
+Every app can open an agent. With `"agent": false` in its `app.json`, the page
+keeps its own layout, shows no routine cards, and gets an **Agent** button that
+opens the agent in a panel on the right. CCC's built-in app pages (Queues,
+Savings, Canvas and so on) and external-app frames have the same button
+(`data-layout="drawer"` on the kit's script tag). Such an app has no folder of
+its own, so CCC creates one holding only the agent's notes the first time you
+start or attach an agent. Sessions has no button: it is the agent view itself.
 
 The kit adds two things:
 
