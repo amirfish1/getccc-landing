@@ -51,6 +51,50 @@ for dirpath, _, names in os.walk(root):
                 fh.write(updated)
 PY
 
+python3 - "$DOCS" << 'PY'
+import os, re, sys
+root = sys.argv[1]
+# getccc.dev is an outreach mirror, not a second canonical site. The blanket
+# host rewrite above intentionally keeps user-facing links on getccc.dev, but
+# canonicals must still consolidate ranking on ccc.amirfish.ai and the mirror
+# must be noindex,follow so Google can crawl through without indexing duplicates.
+for dirpath, _, names in os.walk(root):
+    for name in names:
+        if not name.endswith(".html"):
+            continue
+        path = os.path.join(dirpath, name)
+        text = open(path, encoding="utf-8").read()
+        updated = re.sub(
+            r'(<link\s+rel=["\']canonical["\']\s+href=["\'])https://getccc\.dev',
+            r'\1https://ccc.amirfish.ai',
+            text,
+            flags=re.I,
+        )
+        if not re.search(r'<meta\s+name=["\']robots["\']', updated, re.I):
+            robots = '<meta name="robots" content="noindex,follow">'
+            if re.search(r'<link\s+rel=["\']canonical["\'][^>]*>', updated, re.I):
+                updated = re.sub(
+                    r'(<link\s+rel=["\']canonical["\'][^>]*>)',
+                    r'\1\n' + robots,
+                    updated,
+                    count=1,
+                    flags=re.I,
+                )
+            elif "<head>" in updated:
+                updated = updated.replace("<head>", "<head>\n" + robots, 1)
+            else:
+                updated = re.sub(
+                    r'(<meta\s+name=["\']viewport["\'][^>]*>)',
+                    r'\1\n' + robots,
+                    updated,
+                    count=1,
+                    flags=re.I,
+                )
+        if updated != text:
+            with open(path, "w", encoding="utf-8", newline="") as fh:
+                fh.write(updated)
+PY
+
 python3 - "$DOCS/index.html" << 'PY'
 import pathlib, sys
 path = pathlib.Path(sys.argv[1])
@@ -95,8 +139,8 @@ rsync -a --delete \
 
 printf '%s\n' 'getccc.dev' > "$DEST/CNAME"
 
-if grep -R -n -I --exclude-dir=.git --exclude-dir=.github --exclude-dir=scripts --exclude=README.md "ccc.amirfish.ai" "$DEST" >/tmp/getccc-host-leftovers.txt; then
-  echo "host rewrite left ccc.amirfish.ai in the published copy:" >&2
+if grep -R -n -I --exclude-dir=.git --exclude-dir=.github --exclude-dir=scripts --exclude=README.md "ccc.amirfish.ai" "$DEST" 2>/dev/null | grep -v 'rel="canonical"' >/tmp/getccc-host-leftovers.txt; then
+  echo "host rewrite left non-canonical ccc.amirfish.ai in the published copy:" >&2
   cat /tmp/getccc-host-leftovers.txt >&2
   exit 1
 fi

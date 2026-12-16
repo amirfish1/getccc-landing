@@ -1,8 +1,10 @@
 # getccc.dev
 
-https://getccc.dev serves the CCC site under its own name. It is a copy of
+https://getccc.dev serves the CCC outreach mirror under its own name. It is a copy of
 the `docs/` site from [claude-command-center](https://github.com/amirfish1/claude-command-center),
-with `ccc.amirfish.ai` rewritten to `getccc.dev`.
+with user-facing `ccc.amirfish.ai` links rewritten to `getccc.dev`. The mirror is
+`noindex,follow`; canonical links still point at `https://ccc.amirfish.ai` so the
+outreach domain does not split search ranking.
 
 https://ccc.amirfish.ai stays where it is. Shipped Mac apps check
 `https://ccc.amirfish.ai/appcast.xml` for updates, and GitHub Pages can attach
