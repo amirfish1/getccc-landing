@@ -242,7 +242,7 @@ async function readJSON(url) {
 unused values when the app reports content readiness, so subsequent refreshes
 and unopened sections use the current network APIs. It never changes when the
 app or its conversation reports readiness. Only valid local JSON is included,
-with at most 16 declared reads, 128 KiB per value and 256 KiB total; ineligible
+with at most 16 declared reads, 256 KiB in total (one value may use all of it); ineligible
 reads retain their normal network and error behavior.
 
 ### Load time: one second to fully ready
@@ -413,7 +413,7 @@ For someone who has neither CCC nor the app, the installer takes the app too
 and opens CCC locked to it:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/amirfish1/claude-command-center/main/scripts/install.sh | CCC_APP=owner/repo bash
+curl -fsSL https://raw.githubusercontent.com/amirfish1/ccc/main/scripts/install.sh | CCC_APP=owner/repo bash
 ```
 
 The warning above still applies: a shared app runs with the installer's full
