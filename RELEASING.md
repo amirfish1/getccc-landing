@@ -44,6 +44,16 @@ If a build fails during or after notarization, check
 Mac keeps the latest failure for each tag, including the submission ID and
 status when available. The report omits raw notarytool output.
 
+`missing keychain profile` can also mean the Mac's screen is locked: notarytool's
+default store is unreadable then. Save the profile in the login keychain, from
+the logged-in desktop session (not SSH), so unattended builds can read it:
+
+```bash
+xcrun notarytool store-credentials ccc-notary \
+  --keychain ~/Library/Keychains/login.keychain-db \
+  --key <AuthKey.p8> --key-id <key-id> --issuer <issuer-id>
+```
+
 The scheduled source-only release selects a commit before counting changelog
 entries. It tests that commit and tags its version bump in a detached worktree.
 If main advances during testing, the job merges the release metadata into
@@ -54,6 +64,12 @@ After CCC ships, the job cuts a WatchTower patch release pinned the same way:
 it fetches WatchTower's `origin/main` and passes that SHA as
 `--source-commit`, so commits made in the shared WatchTower clone during the
 CCC run neither enter that tag nor block its push.
+
+A manual `--skip-dmg` cut pins the same way by default: when the local
+checkout has no unpushed commits, it releases the `origin/main` tip it fetched,
+so sibling sessions pushing during the ~35-minute test run no longer abort it.
+Set `CCC_RELEASE_NO_PIN=1` to opt out. With unpushed local commits it falls
+back to the unpinned path below.
 
 Manual cuts and scheduled cuts that build a DMG test in a temporary checkout
 and stop before changing versions or tags if the caller's branch advances
